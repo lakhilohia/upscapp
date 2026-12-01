@@ -1,0 +1,5 @@
+[
+  {"scene_id": "001", "narration_hi": "सन 2090। असम की पहाड़ियों पर सुबह का सूरज उग रहा था, और आकाश में एक विशाल धातु का साया धीरे-धीरे उतर रहा था।", "visual_prompt": "giant guardian mecha descending over misty green Assam hills at sunrise, wide establishing shot, low angle", "camera_motion": "zoom_in"},
+  {"scene_id": "002", "narration_hi": "गाँव का एक युवा इंजीनियर, आरव, उस मशीन को देखकर ठिठक गया। उसे पता नहीं था कि यही पल उसकी किस्मत बदल देगा।", "visual_prompt": "young Indian engineer in his twenties, short black hair, determined eyes, standing in a tea garden looking up in awe, medium shot", "camera_motion": "pan_right"},
+  {"scene_id": "003", "narration_hi": "मशीन की आँखों में नीली रोशनी चमकी, और एक गहरी आवाज़ गूँजी — रक्षक, तुम्हारा इंतज़ार था।", "visual_prompt": "close-up of mecha head with glowing blue eyes, volumetric fog, dramatic backlight", "camera_motion": "zoom_out"}
+]
