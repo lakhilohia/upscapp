@@ -19,11 +19,27 @@ https://raillaw-arena.netlify.app/?payment=success
 ```
 (अपने असली Netlify लिंक के साथ बदलें)
 
-## 4. Admin पैनल
-- वेबसाइट के नीचे footer में **Admin** → Username `LAKHILOHIA`, Password `Lohia@2026`
-- Admin में: CRM, Excel/PDF export, पेमेंट लिंक, ₹ कीमत, दिन, WhatsApp लिंक, SEO, Ads, HTML/CSS/JS एडिटर, AI प्रश्न जनरेटर।
-- **ध्यान दें:** Admin में किए बदलाव सिर्फ़ आपके ब्राउज़र में रहते हैं। सबके लिए लाइव करने हेतु:
-  Admin → 🚀 Publish → **Download site-config.json** → उसे फ़ोल्डर में पुरानी `site-config.json` की जगह रखें → Netlify → Deploys → फ़ोल्डर फिर से ड्रैग करें।
+## 4. Admin पैनल (अलग पेज)
+- खोलें: `https://आपका-लिंक.netlify.app/admin.html` (या footer में छोटा **Admin** लिंक)
+- Username `LAKHILOHIA`, Password `Lohia@2026`
+- अंदर ये सेक्शन हैं:
+  - **Dashboard** – कुल रजिस्ट्रेशन, Abandoned (पेमेंट क्लिक पर नहीं किया), VIP, Revenue, WhatsApp/Call बटन
+  - **Users & leads** – सर्च, फ़िल्टर, Excel / PDF / CSV डाउनलोड
+  - **Theme HTML editor** – Blogger जैसा "Edit HTML": वेबसाइट की हर फ़ाइल (HTML, CSS, JS, JSON) एडिट करें, Preview देखें, Publish करें
+  - **Custom code** – बिना फ़ाइल छुए CSS / HTML / JS जोड़ें (Analytics, बैनर आदि)
+  - **Questions (CSV & AI)** – प्रश्न CSV में एडिट/इम्पोर्ट/एक्सपोर्ट (Excel में खोल सकते हैं), AI से नए प्रश्न
+  - **SEO & GEO**, **Ad slots**, **Backlinks**, **Payment & VIP**
+  - **API keys** – OmniRoute/OpenRouter API key, GitHub token, Sheet key, बाकी keys। ये सिर्फ़ आपके ब्राउज़र में रहती हैं, यूज़र्स को कभी नहीं दिखतीं।
+  - **Publish** – बदलाव सबके लिए लाइव करें
+
+### Admin से 1-क्लिक Publish के लिए (सबसे अच्छा तरीका)
+Netlify Drop की जगह Netlify को GitHub से जोड़ें:
+1. Netlify → **Add new site → Import an existing project → GitHub** → repo `lakhilohia/upscapp` → branch चुनें → Publish directory `.` → Deploy
+2. GitHub → Settings → Developer settings → **Fine-grained token** → सिर्फ़ इस repo पर *Contents: Read and write*
+3. Admin → **API keys** → GitHub में token, owner, repo, branch डालें → *Test GitHub*
+4. अब Theme editor या Publish में बटन दबाते ही वेबसाइट 1–2 मिनट में अपडेट।
+
+(Drag-drop वाले तरीके में: Admin → Publish → *Download site-config.json* → फ़ोल्डर में बदलें → फिर से Netlify पर डालें।)
 
 ## 5. सभी यूज़र्स की लिस्ट (CRM) देखने के लिए
 हर यूज़र का डेटा उसके फ़ोन में रहता है। सबकी लिस्ट Admin में देखने के लिए Google Sheet जोड़ें:

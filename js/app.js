@@ -34,11 +34,11 @@ async function loadConfig(){
 }
 
 /* ---------- i18n (UI labels) ---------- */
-const T={en:{arena:"Arena",pyq:"PYQ",rank:"Rank",start:"⚔️ START BATTLE",free:"free questions left",mock:"Mock Test",subjects:"Choose your battlefield",next:"Next Question ➜"},
- hi:{arena:"अखाड़ा",pyq:"पिछले प्रश्न",rank:"रैंक",start:"⚔️ युद्ध शुरू करें",free:"मुफ़्त प्रश्न बाकी",mock:"मॉक टेस्ट",subjects:"अपना विषय चुनें",next:"अगला ➜"}};
+const T={en:{arena:"Arena",pyq:"PYQ",rank:"Rank",start:"Start battle",free:"free questions left",mock:"Mock test",subjects:"Choose your battlefield",next:"Next question"},
+ hi:{arena:"अखाड़ा",pyq:"पिछले प्रश्न",rank:"रैंक",start:"युद्ध शुरू करें",free:"मुफ़्त प्रश्न बाकी",mock:"मॉक टेस्ट",subjects:"अपना विषय चुनें",next:"अगला प्रश्न"}};
 let LANG=localStorage.getItem("lang")||((navigator.languages||[navigator.language||""]).some(l=>/^hi/i.test(l))?"hi":"en");
 const t=k=>(T[LANG]&&T[LANG][k])||T.en[k]||k;
-function applyLang(){document.documentElement.lang=LANG;const bl=$("#btnLang");if(bl){bl.textContent=LANG==="en"?"अ":"A";bl.setAttribute("aria-label",LANG==="en"?"Switch to Hindi":"Switch to English");}$$("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));}
+function applyLang(){document.documentElement.lang=LANG;const bl=$("#btnLang");if(bl){bl.textContent=LANG==="en"?"हि":"EN";bl.setAttribute("aria-label",LANG==="en"?"Switch to Hindi":"Switch to English");}$$("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));}
 
 /* ---------- Sound (Web Audio) ---------- */
 let AC=null, muted=localStorage.getItem("muted")==="1";
@@ -54,7 +54,7 @@ function confetti(n=160){if(RM())return;const c=$("#fx"),x=c.getContext("2d");c.
  let f=0;(function loop(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore();});if(++f<200)requestAnimationFrame(loop);else x.clearRect(0,0,c.width,c.height);})();}
 function toast(msg,ms=2600){$("#live").textContent="";setTimeout(()=>$("#live").textContent=msg,50);const d=document.createElement("div");d.className="toast";d.setAttribute("aria-hidden","true");d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),ms);}
 function popText(txt){$("#live").textContent=txt;const d=document.createElement("div");d.className="combo-pop";d.textContent=txt;document.body.appendChild(d);setTimeout(()=>d.remove(),1150);}
-function floatXp(el,txt){const r=el.getBoundingClientRect();const d=document.createElement("div");d.className="xp-float";d.textContent=txt;d.style.left=(r.right-80)+"px";d.style.top=r.top+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1000);}
+function floatXp(el,txt){const r=el.getBoundingClientRect();const d=document.createElement("div");d.className="xp-float";d.setAttribute("aria-hidden","true");d.textContent=txt;d.style.left=(r.right-80)+"px";d.style.top=r.top+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1000);}
 
 /* ---------- Modal ---------- */
 let MLOCK=false,LASTFOCUS=null;
@@ -87,7 +87,7 @@ function syncLead(event){const url=CFG.leadWebhook;if(!url||!ME)return;
 function touchStreak(){const d=today();if(ME.lastActive===d)return;const y=new Date(Date.now()-DAY).toISOString().slice(0,10);ME.streak=ME.lastActive===y?(ME.streak||0)+1:1;ME.lastActive=d;}
 
 function renderHud(){const xp=ME?ME.xp:0,r=rankOf(xp);$("#hudXp").textContent=xp;$("#hudLvl").textContent="Lv"+r.lvl;$("#hudLvl").title=r.name;$("#hudStreak").textContent=ME?(ME.streak||0):0;
-  const v=$("#hudVip");if(isVip()){v.classList.remove("hide");v.textContent="👑 VIP ACTIVE: "+fmtLeft(ME.vipExpiry-Date.now())+" LEFT";$("#navVip").textContent="VIP ✓";}
+  const v=$("#hudVip");if(isVip()){v.classList.remove("hide");v.textContent="VIP ACTIVE · "+fmtLeft(ME.vipExpiry-Date.now())+" LEFT";$("#navVip").textContent="VIP";}
   else{v.classList.add("hide");$("#navVip").textContent="VIP ₹"+CFG.price;}}
 
 /* ---------- Questions pool ---------- */
@@ -109,50 +109,63 @@ async function router(){const [path,qs]=(location.hash.slice(1)||"/home").split(
   $$(".nav a").forEach(a=>a.classList.toggle("on",a.dataset.r===name||(name==="play"&&a.dataset.r==="home")));
   $("#seo").classList.toggle("hide",name!=="home");
   const fn=routes[name]||routes.home;window.scrollTo(0,0);await fn(p);applyLang();
-  const TITLES={play:"Battle Arena",mock:"Mock Test",vip:"VIP Pass",rank:"Practice League",admin:"Admin Console",register:"Create Profile",home:"Railway CLA MCQ Arena"};
+  const TITLES={play:"Battle Arena",mock:"Mock test",vip:"VIP Pass",rank:"Practice League",admin:"Admin Console",register:"Create Profile",home:"Railway CLA MCQ Arena"};
   if(!$("#view h1")&&$("#seo").classList.contains("hide")){const h=document.createElement("h1");h.className="sr";h.textContent=TITLES[name]||"RailLaw Arena";$("#view").prepend(h);}if(ROUTED&&!$("#modal").classList.contains("on"))$("#app").focus({preventScroll:true});ROUTED=true;}
 let ROUTED=false;
-window.addEventListener("hashchange",router);
+window.addEventListener("hashchange",()=>{if(!window.CLA_ADMIN_PAGE)router();});
 
 /* ---------- Views ---------- */
 const V=html=>{$("#view").innerHTML=html;};
+const ic=(n,c="")=>`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const CODES=["LC","JLS","SC","TW","CLL"];
+function routePos(xp){const r=rankOf(xp);const i=r.lvl-1;if(!r.next)return 100;return Math.min(100,((i+(xp-r.min)/(r.next-r.min))/(RANKS.length-1))*100);}
+function routeMap(xp){const r=rankOf(xp),pos=routePos(xp);
+  return `<div class="route" role="img" aria-label="Rank route: ${esc(r.name)}, ${xp} XP">
+   <div class="track"><i style="width:${pos}%"></i><span class="loco" style="left:${pos}%">${ic("train")}</span></div>
+   <ol>${RANKS.map((k,i)=>`<li class="${i<r.lvl?"past":""} ${i===r.lvl-1?"now":""}"><b>${CODES[i]}</b><span>${esc(k[1].replace(" (RRB Topper)",""))}</span></li>`).join("")}</ol></div>`;}
 routes.home=async()=>{
   if(!ME)return routes.register();
-  const r=rankOf(ME.xp),pct=r.next?Math.round((ME.xp-r.min)/(r.next-r.min)*100):100;
-  const subs=Object.entries(window.CLA_SUBJECTS).map(([k,v])=>`<button class="tile" data-s="${k}"><b>${esc(v)}</b><span>${POOL.filter(q=>q.s===k).length} MCQs</span></button>`).join("");
-  V(`<section class="card" style="margin-top:16px">
-    <div class="q-head"><span>Welcome back, <b>${esc(ME.name.split(" ")[0])}</b></span><span class="tag">Lv${r.lvl} · ${esc(r.name)}</span></div>
-    <div style="margin:12px 0 6px" class="bar"><i style="width:${pct}%"></i></div>
-    <div class="small mut">${ME.xp} XP${r.next?` · ${r.next-ME.xp} XP to next rank`:" · MAX RANK 👑"}</div>
-    <div style="margin-top:14px"><button class="btn block" id="go">${t("start")}</button></div>
-    <p class="small mut" style="margin-top:8px;text-align:center">${isVip()?"👑 VIP – unlimited battles":`🎁 <b>${freeLeft()}</b> ${t("free")}`} · ${POOL.length} MCQs in arena</p>
+  const r=rankOf(ME.xp),nextName=r.next?RANKS[r.lvl][1].replace(" (RRB Topper)",""):null;
+  const rows=Object.entries(window.CLA_SUBJECTS).map(([k,v],i)=>{const n=POOL.filter(q=>q.s===k).length;return `<li><button class="line" data-s="${k}"><span class="ln">${String(i+1).padStart(2,"0")}</span><span class="lt">${esc(v)}</span><span class="lc">${n}</span>${ic("chev")}</button></li>`;}).join("");
+  const left=isVip()?`<span class="tkt vip">${ic("crown")} VIP · ${fmtLeft(ME.vipExpiry-Date.now())} left</span>`:`<span class="tkt">${ic("ticket")} ${freeLeft()} free ${freeLeft()===1?"question":"questions"} left</span>`;
+  V(`<section class="hero" aria-labelledby="hh">
+    <p class="hello">Welcome back, ${esc(ME.name.split(" ")[0])}</p>
+    <h1 id="hh" class="display">${nextName?`Next stop: ${esc(nextName)}`:"Terminus reached. Chief Law Legend."}</h1>
+    <p class="sub">${r.next?`${r.next-ME.xp} XP to go. Every correct answer is +25, combos pay up to +75.`:`${ME.xp} XP. Keep your crown with daily battles.`}</p>
+    ${routeMap(ME.xp)}
+    <div class="cta-row"><button class="btn primary xl" id="go">${ic("swords")}<span>${t("start")}</span></button>${left}</div>
   </section>
   <div class="ad-slot" data-slot="infeed"></div>
-  <section class="card"><h2>${t("subjects")}</h2><div class="grid2">${subs}</div></section>
-  <section class="card"><div class="row">
-    <button class="btn gold" id="mockBtn">⏱️ ${t("mock")} (−1/3)</button>
-    <a class="btn ghost" href="#/pyq">📚 PYQ-Pattern Bank</a></div></section>`);
+  <section class="panel" aria-labelledby="lines"><div class="panel-head"><h2 id="lines">${t("subjects")}</h2><span class="mut small">${POOL.length} MCQs</span></div><ol class="lines">${rows}</ol></section>
+  <section class="split">
+    <button class="tile-lg" id="mockBtn">${ic("target")}<span><b>${t("mock")}</b><small>100 questions, 90 minutes, −1/3 negative marking</small></span>${isVip()?"":ic("lock","lk")}</button>
+    <a class="tile-lg" href="#/pyq">${ic("book")}<span><b>PYQ-Pattern Bank</b><small>Topics repeated in 2015–2025 papers</small></span></a>
+  </section>`);
   $("#go").onclick=()=>startBattle();
-  $$(".tile").forEach(b=>b.onclick=()=>startBattle(b.dataset.s));
+  $$(".line").forEach(b=>b.onclick=()=>startBattle(b.dataset.s));
   $("#mockBtn").onclick=()=>isVip()?startMock():paywall();
   renderAds();
 };
 routes.register=async()=>{
-  V(`<section class="card" style="margin-top:18px">
-   <h1 style="margin-top:0">🚆 Enter the Railway Law Arena</h1>
-   <p class="mut">Create your fighter profile to play <b>${CFG.freeLimit} free MCQs</b>. Earn XP, build combos, climb from <i>Law Cadet</i> to <i>Chief Law Legend</i>.</p>
-   <form id="reg" autocomplete="on" novalidate>
-    <label for="f-name">Full Name</label><input id="f-name" name="name" required minlength="2" maxlength="60" autocomplete="name" placeholder="e.g. Rahul Sharma…"><div class="err" id="e-name"></div>
-    <label for="f-mobile">Mobile Number (10-digit)</label><input id="f-mobile" name="mobile" type="tel" required pattern="[6-9][0-9]{9}" inputmode="numeric" maxlength="10" autocomplete="tel-national" spellcheck="false" placeholder="e.g. 98XXXXXXXX…"><div class="err" id="e-mobile"></div>
+  V(`<section class="board-in">
+   <div class="intro">
+    <h1 class="display">Board the Railway Law Arena</h1>
+    <p class="sub">Railways Act, D&amp;A Rules, Constitution, Labour Law and 6 more lines. ${CFG.freeLimit} free questions, instant section-wise answers, ranks from Law Cadet to Chief Law Legend.</p>
+    ${routeMap(0)}
+   </div>
+   <form id="reg" class="panel form" autocomplete="on" novalidate>
+    <h2>Create your profile</h2>
+    <label for="f-name">Full name</label><input id="f-name" name="name" required minlength="2" maxlength="60" autocomplete="name" placeholder="e.g. Rahul Sharma…"><div class="err" id="e-name"></div>
+    <label for="f-mobile">Mobile number</label><input id="f-mobile" name="mobile" type="tel" required pattern="[6-9][0-9]{9}" inputmode="numeric" maxlength="10" autocomplete="tel-national" spellcheck="false" placeholder="10 digits, e.g. 98XXXXXXXX…"><div class="err" id="e-mobile"></div>
     <label for="f-email">Email</label><input id="f-email" name="email" type="email" required autocomplete="email" spellcheck="false" autocapitalize="none" placeholder="e.g. you@gmail.com…"><div class="err" id="e-email"></div>
-    <label for="f-city">City / Address</label><input id="f-city" name="city" required maxlength="120" autocomplete="address-level2" placeholder="e.g. Guwahati, Assam…"><div class="err" id="e-city"></div>
-    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;padding:8px 0;cursor:pointer"><input name="agree" type="checkbox" required style="width:22px;min-height:22px;margin-top:2px;flex:0 0 22px"> <span>I agree to the <a href="#/terms">Terms</a> &amp; <a href="#/privacy">Privacy Policy</a> and consent to be contacted on WhatsApp/phone about my account.</span></label><div class="err" id="e-agree"></div>
-    <button class="btn block" style="margin-top:14px">🎮 Create Profile &amp; Play Free</button>
+    <label for="f-city">City</label><input id="f-city" name="city" required maxlength="120" autocomplete="address-level2" placeholder="e.g. Guwahati, Assam…"><div class="err" id="e-city"></div>
+    <label class="check"><input name="agree" type="checkbox" required><span>I agree to the <a href="#/terms">Terms</a> and <a href="#/privacy">Privacy Policy</a>, and to be contacted on WhatsApp or phone about my account.</span></label><div class="err" id="e-agree"></div>
+    <button class="btn primary xl block">${ic("swords")}<span>Create profile and play free</span></button>
    </form></section>`);
   $("#reg").onsubmit=async e=>{e.preventDefault();const fm=e.target;
     const msgs={name:"Enter your full name (at least 2 letters).",mobile:"Enter a valid 10-digit mobile starting with 6–9.",email:"Enter a valid email, e.g. you@gmail.com.",city:"Enter your city so we can reach you.",agree:"Tick the box to accept the Terms & Privacy Policy."};let first=null;
     for(const k in msgs){const el=fm.elements[k],bad=!el.checkValidity();el.setAttribute("aria-invalid",bad);$("#e-"+k).textContent=bad?msgs[k]:"";if(bad){el.setAttribute("aria-describedby","e-"+k);first=first||el;}}
-    if(first){first.focus();return;}const btn=fm.querySelector("button");btn.disabled=true;btn.textContent="Creating Profile…";
+    if(first){first.focus();return;}const btn=fm.querySelector("button");btn.disabled=true;btn.querySelector("span").textContent="Creating profile…";
     const f=Object.fromEntries(new FormData(fm));
     const mobile=f.mobile.trim();let u=await db.get("users",mobile);
     if(!u)u={mobile,name:f.name.trim(),email:f.email.trim(),city:f.city.trim(),regDate:new Date().toISOString(),xp:0,attempted:0,correct:0,freeUsed:0,done:[],streak:0,paymentClicked:false,waJoined:false,vipExpiry:0,txns:[]};
@@ -169,51 +182,62 @@ function startBattle(subject){
   if(!isVip()&&freeLeft()<=0)return paywall();
   const qs=pickQs(q=>!subject||q.s===subject,10);
   if(!qs.length)return toast("No questions in this subject yet – pick another subject.");
-  B={qs,i:0,score:0,combo:0,best:0,xp:0,subject};go("#/play");
+  B={qs,i:0,score:0,combo:0,best:0,xp:0,subject,res:[]};go("#/play");
 }
 routes.play=async()=>{if(!B)return go("#/home");renderQ();};
 routes.pyq=async()=>{if(!ME)return routes.register();
-  const subs=Object.entries(window.CLA_SUBJECTS).map(([k,v])=>`<button class="tile" data-s="${k}"><b>${esc(v)}</b><span>${POOL.filter(q=>q.s===k&&q.src==="pyq").length} pattern MCQs</span></button>`).join("");
-  V(`<section class="card" style="margin-top:16px"><h1 style="margin-top:0">📚 10-Year PYQ-Pattern Bank (2015–2025)</h1>
-  <p class="mut small">Questions modelled on topics repeatedly asked in RRB/RRC CLA papers. Practice items – not verbatim official papers.</p>
-  <div class="grid2" style="margin-top:10px">${subs}</div></section>`);
-  $$(".tile").forEach(b=>b.onclick=()=>startBattle(b.dataset.s));};
+  const rows=Object.entries(window.CLA_SUBJECTS).map(([k,v],i)=>`<li><button class="line" data-s="${k}"><span class="ln">${String(i+1).padStart(2,"0")}</span><span class="lt">${esc(v)}</span><span class="lc">${POOL.filter(q=>q.s===k&&q.src==="pyq").length}</span>${ic("chev")}</button></li>`).join("");
+  V(`<section class="hero slim"><h1 class="display">PYQ-pattern bank, 2015–2025</h1><p class="sub">Questions built on the topics RRB and RRC have asked again and again. These are practice questions, not copies of official papers.</p></section>
+  <section class="panel"><ol class="lines">${rows}</ol></section>`);
+  $$(".line").forEach(b=>b.onclick=()=>startBattle(b.dataset.s));};
 
+function lamps(c){const n=Math.min(c,3);return `<div class="lamps ${c>=3?"hot":""}" aria-label="Combo ${c}">${[0,1,2].map(i=>`<i class="${i<n?"on":""}"></i>`).join("")}<b>${c>=5?"3×":c>=3?"2×":"1×"}</b></div>`;}
 function renderQ(){
   const q=B.qs[B.i];const order=shuffle([0,1,2,3]);B.order=order;
-  V(`<section class="card" style="margin-top:16px">
-   <div class="q-head"><span class="tag">${esc(window.CLA_SUBJECTS[q.s]||q.s)}</span><span>Q ${B.i+1}/${B.qs.length} · 🔥 Combo x${B.combo}</span></div>
-   <div class="bar" style="margin-top:10px"><i style="width:${(B.i)/B.qs.length*100}%"></i></div>
-   <div class="q-text">${esc(q.q)}</div>
-   <div id="opts">${order.map((oi,k)=>`<button class="opt" data-oi="${oi}"><span class="k">${"ABCD"[k]}</span><span>${esc(q.o[oi])}</span></button>`).join("")}</div>
-   <div class="expl" id="expl"><div class="in"><b>📖 Explanation</b><br>${esc(q.e||"")}</div></div>
-   <div id="nextWrap" class="hide" style="margin-top:12px"><button class="btn block" id="next">${B.i+1<B.qs.length?t("next"):"🏁 Finish Battle"}</button></div>
+  V(`<section class="arena" id="arena" aria-labelledby="qt">
+   <div class="q-top"><a class="back" href="#/home" aria-label="Leave battle">${ic("back")}</a><span class="line-name">${esc(window.CLA_SUBJECTS[q.s]||q.s)}</span><span class="qnum"><b>${String(B.i+1).padStart(2,"0")}</b>/${String(B.qs.length).padStart(2,"0")}</span></div>
+   <div class="ticks" aria-hidden="true">${B.qs.map((_,k)=>`<i class="${k<B.i?(B.res[k]?"ok":"bad"):k===B.i?"cur":""}"></i>`).join("")}</div>
+   <div class="q-meta">${lamps(B.combo)}<span class="mut small">+${XP_BASE*(B.combo+1>=5?3:B.combo+1>=3?2:1)} XP if correct</span></div>
+   <h1 class="q-text" id="qt">${esc(q.q)}</h1>
+   <div id="opts" role="group" aria-label="Options">${order.map((oi,k)=>`<button class="opt" data-oi="${oi}" aria-keyshortcuts="${k+1}"><span class="k">${"ABCD"[k]}</span><span class="ot">${esc(q.o[oi])}</span><span class="res" aria-hidden="true"></span></button>`).join("")}</div>
+   <div class="expl" id="expl"><div class="in"><h2>Why</h2><p>${esc(q.e||"")}</p></div></div>
+   <div id="nextWrap" class="hide"><button class="btn primary xl block" id="next">${B.i+1<B.qs.length?t("next"):"Finish battle"}</button></div>
+   <p class="keys mut small" aria-hidden="true">Keys: 1–4 or A–D to answer, Enter for next</p>
   </section><div class="ad-slot" data-slot="infeed"></div>`);
   $$(".opt").forEach(b=>b.onclick=()=>answer(b));
   renderAds();
 }
+document.addEventListener("keydown",e=>{if(!B||!$("#arena")||$("#modal").classList.contains("on")||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  const k=e.key.toLowerCase(),idx="1234".indexOf(k)>=0?"1234".indexOf(k):"abcd".indexOf(k);
+  const opts=$$(".opt:not([disabled])");if(idx>=0&&opts.length===4){e.preventDefault();answer(opts[idx]);}
+  else if(e.key==="Enter"&&$("#next")&&!$("#nextWrap").classList.contains("hide")&&document.activeElement!==$("#next")){e.preventDefault();$("#next").click();}});
 async function answer(btn){
   if(!isVip()&&freeLeft()<=0){return paywall();}
   SFX.tap();const q=B.qs[B.i],oi=+btn.dataset.oi,ok=oi===q.a;
-  $$(".opt").forEach(b=>{b.disabled=true;if(+b.dataset.oi===q.a){b.classList.add("ok");b.setAttribute("aria-label","Correct answer: "+b.textContent);}});
-  const before=rankOf(ME.xp).lvl;
+  $$(".opt").forEach(b=>{b.disabled=true;if(+b.dataset.oi===q.a){b.classList.add("ok");b.querySelector(".res").innerHTML=ic("check");b.setAttribute("aria-label","Correct answer: "+b.querySelector(".ot").textContent);}});
+  const before=rankOf(ME.xp).lvl;const ar=$("#arena");
   if(ok){B.combo++;B.best=Math.max(B.best,B.combo);B.score++;const mult=B.combo>=5?3:B.combo>=3?2:1;const gain=XP_BASE*mult;B.xp+=gain;ME.xp+=gain;ME.correct++;
-    SFX.win();floatXp(btn,"+"+gain+" XP");
-    if(B.combo===3)popText("🔥 3x COMBO! UNSTOPPABLE!");else if(mult===2)popText("⚡ CRITICAL HIT! +50 XP");else if(B.combo===5)popText("💥 5 STREAK! 3X XP MODE!");else if(mult===3)popText("👑 LEGENDARY +75 XP");
-  }else{btn.classList.add("bad");B.combo=0;SFX.lose();if(navigator.vibrate)navigator.vibrate(120);}
+    SFX.win();floatXp(btn,"+"+gain+" XP");ar.classList.add("flash-ok");
+    if(B.combo===3)popText("3× COMBO · UNSTOPPABLE");else if(mult===2)popText("CRITICAL HIT +50 XP");else if(B.combo===5)popText("5 STREAK · 3× XP MODE");else if(mult===3)popText("LEGENDARY +75 XP");
+  }else{btn.classList.add("bad");btn.querySelector(".res").innerHTML=ic("x");B.combo=0;SFX.lose();ar.classList.add("flash-bad");if(navigator.vibrate)navigator.vibrate(120);}
+  B.res[B.i]=ok;$(".q-meta .lamps").outerHTML=lamps(B.combo);
   ME.attempted++;if(!isVip())ME.freeUsed=(ME.freeUsed||0)+1;
   ME.done=[...new Set([...(ME.done||[]),q.id])].slice(-3000);touchStreak();await saveMe();renderHud();
   $("#live").textContent=ok?"Correct! Explanation shown below.":"Wrong answer. Correct option highlighted; explanation shown below.";$("#expl").classList.add("open");$("#nextWrap").classList.remove("hide");setTimeout(()=>$("#next")?.focus({preventScroll:true}),80);
   $("#next").onclick=()=>{B.i++;if(B.i>=B.qs.length)return finishBattle();if(!isVip()&&freeLeft()<=0)return paywall();renderQ();window.scrollTo(0,0);};
-  const after=rankOf(ME.xp);if(after.lvl>before){setTimeout(()=>{SFX.level();confetti();modal(`<div style="text-align:center"><div style="font-size:56px" aria-hidden="true">🏅</div><h2>LEVEL UP!</h2><p class="price" style="font-size:26px">Lv${after.lvl} · ${esc(after.name)}</p><button class="btn block" id="keepB">Keep Battling ⚔️</button></div>`);$("#keepB").onclick=closeModal;},500);}
+  const after=rankOf(ME.xp);if(after.lvl>before){setTimeout(()=>{SFX.level();confetti();modal(`<div class="center"><div class="medal">${ic("trophy")}</div><h2 class="display">Level up</h2><p class="big-gold">Lv${after.lvl} ${esc(after.name)}</p>${routeMap(ME.xp)}<button class="btn primary xl block" id="keepB">Keep battling</button></div>`);$("#keepB").onclick=closeModal;},500);}
 }
 function finishBattle(){
   const r=rankOf(ME.xp);if(B.score>=7)confetti();SFX.level();
   const pct=Math.round(B.score/B.qs.length*100);
-  V(`<section class="card" style="margin-top:16px">
-   <div class="scorecard" id="card"><div class="small">🚆 RAILLAW ARENA · BATTLE REPORT</div><div class="big">${B.score}/${B.qs.length}</div>
-   <div>Accuracy ${pct}% · Best combo x${B.best} · +${B.xp} XP</div><div style="margin-top:8px" class="badge">Lv${r.lvl} · ${esc(r.name)}</div></div>
-   <div class="row" style="margin-top:14px"><button class="btn green" id="share">📲 Challenge Friends on WhatsApp</button><button class="btn" id="again">⚔️ Next Battle</button></div>
+  V(`<section class="report" aria-labelledby="rp">
+   <h1 class="display" id="rp">${B.score>=8?"Signal green. Brilliant run.":B.score>=5?"Solid run. Push for 8+.":"Rough line. Read the explanations, then go again."}</h1>
+   <div class="scorecard" id="card">
+    <div class="sc-score"><b>${B.score}</b><span>/${B.qs.length}</span></div>
+    <dl><div><dt>Accuracy</dt><dd>${pct}%</dd></div><div><dt>Best combo</dt><dd>${B.best}×</dd></div><div><dt>XP earned</dt><dd>+${B.xp}</dd></div><div><dt>Rank</dt><dd>Lv${r.lvl}</dd></div></dl>
+    <div class="ticks big" aria-hidden="true">${B.res.map(x=>`<i class="${x?"ok":"bad"}"></i>`).join("")}</div>
+   </div>
+   <div class="cta-row"><button class="btn wa xl" id="share">${ic("chat")}<span>Challenge friends on WhatsApp</span></button><button class="btn primary xl" id="again">${ic("swords")}<span>Next battle</span></button></div>
   </section>`);
   $("#share").onclick=()=>shareScore(B.score,B.qs.length,r);
   $("#again").onclick=()=>startBattle(B.subject);
@@ -226,57 +250,56 @@ function shareScore(s,n,r){const url=CFG.siteUrl||location.origin+location.pathn
 let M=null;
 function startMock(){const n=Math.min(100,POOL.length);M={qs:pickQs(()=>true,n),ans:{},i:0,end:Date.now()+90*6e4};go("#/mock");}
 routes.mock=async()=>{if(!M)return go("#/home");if(!isVip())return paywall();renderMock();};
-function renderMock(){const q=M.qs[M.i];
-  V(`<section class="card" style="margin-top:16px"><div class="q-head"><span class="tag">MOCK · ${esc(window.CLA_SUBJECTS[q.s]||"")}</span><span class="timer" id="mt"></span></div>
-  <div class="small mut" style="margin-top:6px">Q ${M.i+1}/${M.qs.length} · +1 correct, −1/3 wrong</div>
-  <div class="q-text">${esc(q.q)}</div>
-  ${q.o.map((o,k)=>`<button class="opt ${M.ans[M.i]===k?"ok":""}" data-k="${k}"><span class="k">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`).join("")}
-  <div class="row" style="margin-top:12px"><button class="btn ghost" id="prev" ${M.i?"":"disabled"}>⟵ Prev</button><button class="btn ghost" id="nx">${M.i+1<M.qs.length?"Next ⟶":"Review"}</button></div>
-  <button class="btn gold block" style="margin-top:10px" id="sub">Submit Mock</button></section>`);
-  $$(".opt").forEach(b=>b.onclick=()=>{SFX.tap();M.ans[M.i]=+b.dataset.k;$$(".opt").forEach(x=>x.classList.toggle("ok",x===b));});
-  $("#prev").onclick=()=>{M.i--;renderMock();};$("#nx").onclick=()=>{if(M.i+1<M.qs.length){M.i++;renderMock();}};$("#sub").onclick=submitMock;
+function renderMock(){const q=M.qs[M.i];const done=Object.keys(M.ans).length;
+  V(`<section class="arena" aria-labelledby="mq"><div class="q-top"><span class="line-name">Mock · ${esc(window.CLA_SUBJECTS[q.s]||"")}</span><span class="timer" id="mt" role="timer"></span></div>
+  <div class="q-meta"><span class="qnum"><b>${M.i+1}</b>/${M.qs.length}</span><span class="mut small">${done} answered · +1 correct, −1/3 wrong</span></div>
+  <h1 class="q-text" id="mq">${esc(q.q)}</h1>
+  ${q.o.map((o,k)=>`<button class="opt ${M.ans[M.i]===k?"sel":""}" data-k="${k}" aria-pressed="${M.ans[M.i]===k}"><span class="k">${"ABCD"[k]}</span><span class="ot">${esc(o)}</span></button>`).join("")}
+  <div class="row2"><button class="btn ghost" id="prev" ${M.i?"":"disabled"}>${ic("back")}<span>Previous</span></button><button class="btn ghost" id="nx" ${M.i+1<M.qs.length?"":"disabled"}><span>Next</span>${ic("chev")}</button></div>
+  <button class="btn gold block" id="sub">Submit mock</button></section>`);
+  $$(".opt").forEach(b=>b.onclick=()=>{SFX.tap();M.ans[M.i]=+b.dataset.k;$$(".opt").forEach(x=>{x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",x===b);});});
+  $("#prev").onclick=()=>{M.i--;renderMock();};$("#nx").onclick=()=>{if(M.i+1<M.qs.length){M.i++;renderMock();}};$("#sub").onclick=()=>{if(confirm(`Submit now? ${M.qs.length-Object.keys(M.ans).length} unanswered.`))submitMock();};
   tickMock();}
-function tickMock(){const el=$("#mt");if(!el||!M)return;const l=M.end-Date.now();if(l<=0)return submitMock();el.textContent="⏱ "+Math.floor(l/6e4)+":"+String(Math.floor(l%6e4/1e3)).padStart(2,"0");setTimeout(tickMock,1000);}
+function tickMock(){const el=$("#mt");if(!el||!M)return;const l=M.end-Date.now();if(l<=0)return submitMock();el.innerHTML=ic("clock")+" "+Math.floor(l/6e4)+":"+String(Math.floor(l%6e4/1e3)).padStart(2,"0");setTimeout(tickMock,1000);}
 async function submitMock(){if(!M)return;let c=0,w=0;const wrong=[];M.qs.forEach((q,i)=>{if(M.ans[i]===undefined)return;if(M.ans[i]===q.a)c++;else{w++;wrong.push(q);}});
   const score=(c-w/3).toFixed(2);ME.xp+=c*10;ME.attempted+=c+w;ME.mockBest=Math.max(ME.mockBest||0,+score);await saveMe();renderHud();const mq=M;M=null;confetti();
-  V(`<section class="card" style="margin-top:16px"><div class="scorecard"><div class="small">MOCK RESULT</div><div class="big">${score}/${mq.qs.length}</div><div>✅ ${c} · ❌ ${w} · ⏭ ${mq.qs.length-c-w} skipped · +${c*10} XP</div></div>
-  <h3 style="margin-top:14px">Review wrong answers</h3>${wrong.map(q=>`<details><summary>${esc(q.q)}</summary><p><b class="pill-ok">✔ ${esc(q.o[q.a])}</b><br>${esc(q.e)}</p></details>`).join("")||"<p class='mut'>Perfect! 🏆</p>"}</section>`);}
+  V(`<section class="report"><h1 class="display">Mock result</h1><div class="scorecard"><div class="sc-score"><b>${score}</b><span>/${mq.qs.length}</span></div>
+  <dl><div><dt>Correct</dt><dd>${c}</dd></div><div><dt>Wrong</dt><dd>${w}</dd></div><div><dt>Skipped</dt><dd>${mq.qs.length-c-w}</dd></div><div><dt>XP</dt><dd>+${c*10}</dd></div></dl></div>
+  <section class="panel"><h2>Review wrong answers</h2>${wrong.map(q=>`<details><summary>${esc(q.q)}</summary><p><b class="pill-ok">${ic("check")} ${esc(q.o[q.a])}</b><br>${esc(q.e)}</p></details>`).join("")||"<p class='mut'>No wrong answers. Outstanding.</p>"}</section></section>`);}
 
 /* ---------- Leaderboard (simulated practice league) ---------- */
 const RIVALS=[["Aarav S.","Lucknow",4120],["Priya M.","Jaipur",3650],["Rohit K.","Patna",3190],["Sneha R.","Guwahati",2740],["Vikram T.","Bhopal",2310],["Ananya D.","Kolkata",1980],["Imran A.","Prayagraj",1620],["Kavya N.","Hubballi",1240],["Deepak Y.","Delhi",910],["Megha P.","Nagpur",560],["Arjun B.","Bilaspur",320],["Ritu G.","Jabalpur",140]];
 routes.rank=async()=>{if(!ME)return routes.register();
-  const day=Math.floor(Date.now()/DAY);const list=RIVALS.map(([n,c,x],i)=>({n,c,x:x+((day*37+i*13)%90)}));list.push({n:ME.name+" (You)",c:ME.city,x:ME.xp,me:true});list.sort((a,b)=>b.x-a.x);
+  const day=Math.floor(Date.now()/DAY);const list=RIVALS.map(([n,c,x],i)=>({n,c,x:x+((day*37+i*13)%90)}));list.push({n:ME.name+" (you)",c:ME.city,x:ME.xp,me:true});list.sort((a,b)=>b.x-a.x);
   const pos=list.findIndex(x=>x.me)+1;const top=list.slice(0,10);if(pos>10)top.push(list[pos-1]);
-  V(`<section class="card" style="margin-top:16px"><h1 style="margin-top:0">🏆 Practice League</h1><p class="small mut">Your rank: <b>#${pos}</b> · Simulated league for motivation – beat the bots to climb!</p>
-   <ul class="lb">${top.map(u=>`<li class="${u.me?"me":""}"><span class="pos">${list.indexOf(u)+1<=3?["🥇","🥈","🥉"][list.indexOf(u)]:list.indexOf(u)+1}</span><span class="nm">${esc(u.n)}<br><span class="small mut">${esc(u.c)}</span></span><span class="x">${u.x} XP</span></li>`).join("")}</ul></section>
-   <section class="card"><h2>Rank Ladder</h2>${RANKS.map((r,i)=>`<div class="row" style="align-items:center;margin:6px 0"><span style="flex:0 0 46px" class="badge">Lv${i+1}</span><span style="flex:1">${esc(r[1])}</span><span class="mut small" style="flex:0 0 auto">${r[0]} XP</span></div>`).join("")}</section>`);};
+  V(`<section class="hero slim"><h1 class="display">You're #${pos} on the board</h1><p class="sub">${pos>1?`${list[pos-2].x-ME.xp+1} XP to pass ${esc(list[pos-2].n)}.`:"Top of the board. Defend it."} Practice league with simulated rivals.</p></section>
+   <section class="panel"><ol class="board">${top.map(u=>{const i=list.indexOf(u)+1;return `<li class="${u.me?"me":""} ${i<=3?"p"+i:""}"><span class="pos">${i}</span><span class="nm">${esc(u.n)}<small>${esc(u.c)}</small></span><span class="x">${u.x}<small>XP</small></span></li>`;}).join("")}</ol></section>
+   <section class="panel"><h2>The route</h2>${routeMap(ME.xp)}<ul class="ladder">${RANKS.map((r,i)=>`<li class="${rankOf(ME.xp).lvl-1===i?"now":""}"><b>${CODES[i]}</b><span>${esc(r[1])}</span><em>${r[0]} XP</em></li>`).join("")}</ul></section>`);};
 
 /* ---------- VIP / Paywall / Payment flow ---------- */
-function vipPitch(){return `<div style="text-align:center">
-  <div class="badge">⚡ ₹${CFG.price} Only • ${CFG.validityDays} Days Full VIP Access</div>
-  <h2 style="margin-top:10px">👑 ${esc(CFG.paywallHeadline)} — ₹${CFG.price} for ${CFG.validityDays} Days</h2>
-  <p class="mut">${esc(CFG.paywallValue)}</p>
-  <div class="price">₹${CFG.price}<small> / ${CFG.validityDays} days</small></div>
-  <p class="ticker">🟢 ${esc(CFG.socialProof)}</p>
-  <ul style="text-align:left;margin:12px 0 12px 18px" class="small">
-   <li>All ${POOL.length}+ MCQs incl. new questions added regularly</li><li>Unlimited battles, combos &amp; XP</li><li>Full Mock Tests with −1/3 negative marking</li><li>Official VIP Aspirants WhatsApp Group</li></ul>
-  <button class="btn gold block" id="payNow">💳 Pay ₹${CFG.price} &amp; Unlock VIP Now</button>
-  <p class="small mut" style="margin-top:8px">Secure payment via Cashfree. After payment you'll return here automatically.</p></div>`;}
+function vipTicket(){return `<div class="ticket">
+  <div class="t-main"><p class="t-k">VIP PASS</p><p class="t-price"><b>₹${CFG.price}</b><span>for ${CFG.validityDays} days</span></p>
+   <p class="t-v">${esc(CFG.paywallValue)}</p>
+   <ul class="t-list"><li>${ic("check")} All ${POOL.length}+ MCQs, new ones added regularly</li><li>${ic("check")} Unlimited battles, combos and XP</li><li>${ic("check")} Full mock tests with −1/3 marking</li><li>${ic("check")} Official VIP aspirants WhatsApp group</li></ul></div>
+  <div class="t-stub" aria-hidden="true"><span>${CFG.validityDays}</span><small>DAYS</small></div></div>
+  <p class="ticker">${ic("live")} ${esc(CFG.socialProof)}</p>
+  <button class="btn gold xl block" id="payNow">${ic("card")}<span>Pay ₹${CFG.price} and unlock VIP</span></button>
+  <p class="small mut center">Secure payment by Cashfree. You'll return here automatically.</p>`;}
 function paywall(){
   if(!ME)return go("#/register");
   const canBonus=!ME.bonusUsed&&CFG.referralBonus>0;
-  modal(`<div class="vip-glow" style="border-radius:18px;padding:14px">${vipPitch()}</div>
-   ${canBonus?`<button class="btn ghost block" id="bonus" style="margin-top:10px">🎁 Share on WhatsApp → get ${CFG.referralBonus} bonus free questions</button>`:""}
-   <a class="btn ghost block" style="margin-top:10px" href="#/home">Maybe Later</a>`);
+  modal(`<h2 class="display center">Your ${CFG.freeLimit} free questions are done</h2>${vipTicket()}
+   ${canBonus?`<button class="btn ghost block" id="bonus">${ic("gift")}<span>Share on WhatsApp for ${CFG.referralBonus} bonus questions</span></button>`:""}
+   <a class="btn ghost block" href="#/home">Maybe later</a>`);
   $("#payNow").onclick=payNow;
-  if(canBonus)$("#bonus").onclick=async()=>{const url=CFG.siteUrl||location.href;window.open("https://wa.me/?text="+encodeURIComponent("🚆 Free Railway Chief Law Assistant MCQ Arena – Railways Act, D&A Rules, Constitution with explanations. Play 10 free: "+url),"_blank","noopener");ME.bonusUsed=true;await saveMe();closeModal();toast(`🎁 +${CFG.referralBonus} bonus questions unlocked!`);};
+  if(canBonus)$("#bonus").onclick=async()=>{const url=CFG.siteUrl||location.href;window.open("https://wa.me/?text="+encodeURIComponent("🚆 Free Railway Chief Law Assistant MCQ Arena – Railways Act, D&A Rules, Constitution with explanations. Play 10 free: "+url),"_blank","noopener");ME.bonusUsed=true;await saveMe();closeModal();toast(`+${CFG.referralBonus} bonus questions unlocked`);};
 }
 async function payNow(){ME.paymentClicked=true;ME.paymentClickedAt=new Date().toISOString();await saveMe();await kvSet("payIntent",{mobile:ME.mobile,ts:Date.now()});syncLead("payment_click");
   location.href=CFG.paymentUrl;}
 routes.vip=async()=>{if(!ME)return routes.register();
-  if(isVip())V(`<section class="card vip-glow" style="margin-top:16px;text-align:center"><div style="font-size:54px">👑</div><h1>VIP ACTIVE</h1><p class="price" style="font-size:28px">${fmtLeft(ME.vipExpiry-Date.now())} LEFT</p><p class="mut">Valid till ${DTF.format(ME.vipExpiry)}</p>
-    <div class="row" style="margin-top:12px"><a class="btn" href="#/home">⚔️ Battle</a><a class="btn green" href="${esc(CFG.waGroupUrl)}" target="_blank" rel="noopener">💬 VIP WhatsApp Group</a></div></section>`);
-  else{V(`<section class="card vip-glow" style="margin-top:16px">${vipPitch()}${ME.vipExpiry?`<p class="pill-bad" style="text-align:center;margin-top:10px">Your VIP expired on ${DF.format(ME.vipExpiry)}. Renew ₹${CFG.price} for the next ${CFG.validityDays} days.</p>`:""}</section>`);$("#payNow").onclick=payNow;}};
+  if(isVip())V(`<section class="hero slim center"><div class="medal">${ic("crown")}</div><h1 class="display">VIP active</h1><p class="big-gold">${fmtLeft(ME.vipExpiry-Date.now())} left</p><p class="sub">Valid till ${DTF.format(ME.vipExpiry)}</p>
+    <div class="cta-row"><a class="btn primary xl" href="#/home">${ic("swords")}<span>Battle</span></a><a class="btn wa xl" href="${esc(CFG.waGroupUrl)}" target="_blank" rel="noopener">${ic("chat")}<span>VIP WhatsApp group</span></a></div></section>`);
+  else{V(`<section class="paywall-page"><h1 class="display center">${ME.vipExpiry?"Renew your VIP pass":"Unlock the full arena"}</h1>${ME.vipExpiry?`<p class="pill-bad center">Your VIP expired on ${DF.format(ME.vipExpiry)}. Renew ₹${CFG.price} for the next ${CFG.validityDays} days.</p>`:""}${vipTicket()}</section>`);$("#payNow").onclick=payNow;}};
 
 /* Return from Cashfree: ?payment=success&txn_id=... */
 async function handlePaymentParam(){const p=new URLSearchParams(location.search);if(p.get("payment")!=="success")return false;
@@ -288,25 +311,23 @@ async function handlePaymentParam(){const p=new URLSearchParams(location.search)
 async function paymentReturn(pend){
   if(ME.txns&&ME.txns.includes(pend.txn)&&isVip()){await db.del("kv","pendingPayment");return go("#/vip");}
   confetti(120);SFX.win();
-  modal(`<div style="text-align:center"><div style="font-size:52px">🎉</div><h2>₹${CFG.price} VIP PAYMENT RECEIVED!</h2>
-   <p class="mut"><b>Step 1 of 2:</b> Join the Official VIP Aspirants WhatsApp Group</p>
-   <a class="btn green block" id="waJoin" href="${esc(CFG.waGroupUrl)}" target="_blank" rel="noopener" style="margin-top:10px">💬 Join VIP WhatsApp Group &amp; Activate Account</a>
-   <p class="small mut" style="margin-top:10px"><b>Step 2:</b> Come back to this tab – your ${CFG.validityDays}-day VIP unlocks automatically.</p>
-   <button class="btn ghost block hide" id="actNow" style="margin-top:8px">✅ I've Joined – Activate VIP Now</button></div>`,{lock:true});
+  modal(`<div class="center"><div class="medal ok">${ic("check")}</div><h2 class="display">₹${CFG.price} payment received</h2>
+   <ol class="steps"><li class="on"><b>Step 1</b> Join the official VIP aspirants WhatsApp group</li><li><b>Step 2</b> Come back to this tab. Your ${CFG.validityDays}-day VIP unlocks automatically.</li></ol>
+   <a class="btn wa xl block" id="waJoin" href="${esc(CFG.waGroupUrl)}" target="_blank" rel="noopener">${ic("chat")}<span>Join VIP WhatsApp group and activate</span></a>
+   <button class="btn ghost block hide" id="actNow">${ic("check")}<span>I've joined. Activate VIP now</span></button></div>`,{lock:true});
   $("#waJoin").onclick=async()=>{ME.waJoined=true;await saveMe();await kvSet("waPending",true);setTimeout(()=>$("#actNow")&&$("#actNow").classList.remove("hide"),1500);};
   $("#actNow").onclick=activateVip;}
 async function activateVip(){const pend=await kvGet("pendingPayment");if(!pend||!ME)return;
   const base=isVip()?ME.vipExpiry:Date.now();ME.vipStart=Date.now();ME.vipExpiry=base+CFG.validityDays*DAY;ME.txns=[...(ME.txns||[]),pend.txn];ME.paid=true;ME.waJoined=true;
   await saveMe();await db.del("kv","pendingPayment");await db.del("kv","waPending");syncLead("vip_activated");renderHud();
   confetti(260);SFX.level();
-  modal(`<div style="text-align:center"><div style="font-size:60px">👑</div><h2>VIP UNLOCKED!</h2><p class="price" style="font-size:24px">${CFG.validityDays} DAYS FULL ACCESS</p><p class="mut">All ${POOL.length}+ MCQs, unlimited battles &amp; mock tests are now open.</p><a class="btn gold block" href="#/home">⚔️ Enter VIP Arena</a></div>`);}
+  modal(`<div class="center"><div class="medal">${ic("crown")}</div><h2 class="display">VIP unlocked</h2><p class="big-gold">${CFG.validityDays} days of full access</p><p class="sub">All ${POOL.length}+ MCQs, unlimited battles and mock tests are open.</p><a class="btn gold xl block" href="#/home">${ic("swords")}<span>Enter the VIP arena</span></a></div>`);}
 async function onReturn(){if(document.visibilityState!=="visible")return;if(await kvGet("waPending")&&await kvGet("pendingPayment"))activateVip();}
 document.addEventListener("visibilitychange",onReturn);window.addEventListener("focus",onReturn);
-
 /* ---------- Static pages ---------- */
-routes.terms=async()=>V(`<section class="card" style="margin-top:16px"><h1 style="margin-top:0">Terms &amp; Refund</h1><p class="mut">VIP Pass: ₹${CFG.price} for ${CFG.validityDays} days of access on the device/browser where it is activated. Content is for practice; verify with bare acts and official notifications. This platform is not affiliated with RRB, RRC or Indian Railways. For payment issues or refunds contact us via the VIP WhatsApp group with your payment reference.</p></section>`);
-routes.privacy=async()=>V(`<section class="card" style="margin-top:16px"><h1 style="margin-top:0">Privacy</h1><p class="mut">Your name, mobile, email, city and progress are stored in your browser (IndexedDB) and shared with the site administrator to manage your account and contact you about it. We do not sell your data. Clearing browser data removes local progress.</p></section>`);
-routes.admin=async()=>{if(window.CLA_ADMIN)return window.CLA_ADMIN.render();V(`<p class="card">Loading…</p>`);setTimeout(router,300);};
+routes.terms=async()=>V(`<section class="panel prose"><h1 class="display">Terms &amp; Refund</h1><p class="mut">VIP Pass: ₹${CFG.price} for ${CFG.validityDays} days of access on the device/browser where it is activated. Content is for practice; verify with bare acts and official notifications. This platform is not affiliated with RRB, RRC or Indian Railways. For payment issues or refunds contact us via the VIP WhatsApp group with your payment reference.</p></section>`);
+routes.privacy=async()=>V(`<section class="panel prose"><h1 class="display">Privacy</h1><p class="mut">Your name, mobile, email, city and progress are stored in your browser (IndexedDB) and shared with the site administrator to manage your account and contact you about it. We do not sell your data. Clearing browser data removes local progress.</p></section>`);
+routes.admin=async()=>{location.href="admin.html";};
 
 /* ---------- Site config application: SEO, ads, custom code, backlinks ---------- */
 function setMeta(sel,attr,val){let el=$(sel);if(!val)return;if(!el){el=document.createElement(sel.startsWith("link")?"link":"meta");const m=sel.match(/\[(\w+)="([^"]+)"\]/);el.setAttribute(m[1],m[2]);document.head.appendChild(el);}el.setAttribute(attr,val);}
@@ -324,11 +345,12 @@ function applyConfig(){const s=CFG.seo||{};if(s.title)document.title=s.title;set
 
 /* ---------- Boot ---------- */
 async function boot(){
+  if(window.CLA_ADMIN_PAGE){await loadConfig();await loadMe();await buildPool();window.dispatchEvent(new Event("cla-ready"));return;}
   $("#yr").textContent=new Date().getFullYear();
   const th=localStorage.getItem("theme");if(th)document.documentElement.dataset.theme=th;
   const setTheme=n=>{document.documentElement.dataset.theme=n;document.documentElement.style.colorScheme=n;$('meta[name="theme-color"]').content=n==="light"?"#F1F5F9":"#090D16";$("#btnTheme").setAttribute("aria-label",n==="light"?"Switch to Dark Mode":"Switch to Light Mode");};setTheme(document.documentElement.dataset.theme);
   $("#btnTheme").onclick=()=>{const n=document.documentElement.dataset.theme==="light"?"dark":"light";setTheme(n);localStorage.setItem("theme",n);};
-  const setMute=()=>{const b=$("#btnMute");b.textContent=muted?"🔇":"🔊";b.setAttribute("aria-pressed",muted);b.setAttribute("aria-label",muted?"Unmute Sound":"Mute Sound");};setMute();$("#btnMute").onclick=()=>{muted=!muted;localStorage.setItem("muted",muted?"1":"0");setMute();};
+  const setMute=()=>{const b=$("#btnMute");b.innerHTML=ic(muted?"mute":"vol");b.setAttribute("aria-pressed",muted);b.setAttribute("aria-label",muted?"Unmute Sound":"Mute Sound");};setMute();$("#btnMute").onclick=()=>{muted=!muted;localStorage.setItem("muted",muted?"1":"0");setMute();};
   $("#btnLang").onclick=()=>{LANG=LANG==="en"?"hi":"en";localStorage.setItem("lang",LANG);router();};
   await loadConfig();await loadMe();await buildPool();applyConfig();
   const handled=await handlePaymentParam();
@@ -338,6 +360,6 @@ async function boot(){
   if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 window.CLA={db,kvGet,kvSet,esc,toast,modal,closeModal,confetti,router,go,applyConfig,buildPool,loadConfig,rankOf,orderStatus,
-  get cfg(){return CFG},set cfg(v){CFG=v},get pool(){return POOL},deepMerge,syncLead};
+  get cfg(){return CFG},set cfg(v){CFG=v},get pool(){return POOL},deepMerge,syncLead,ic:(n,c)=>`<svg class="ic ${c||""}" aria-hidden="true"><use href="#i-${n}"/></svg>`};
 boot();
 })();

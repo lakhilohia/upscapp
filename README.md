@@ -10,8 +10,10 @@ Gamified, mobile-first, offline-ready MCQ platform (HTML + CSS + vanilla JS + In
 ## Flow
 Register (name, mobile, email, city) → 10 free MCQs (+2 for WhatsApp share) → paywall ₹200/9 days → Cashfree → returns with `?payment=success` → "Join VIP WhatsApp Group" → user returns to tab → VIP auto-activates for 9 days (HUD countdown) → auto-locks on expiry → renew.
 
-## Admin (`#/admin`, footer link)
-Tabs: CRM (stats, abandoned leads with WhatsApp/Call, Excel/PDF/CSV export) · Payment/VIP · SEO/GEO · Ads (4 slots) · Code (HTML/CSS/JS + Reset; `?safe=1` recovery) · Backlinks · Questions (OpenAI-compatible AI generator, import/export JSON) · Publish.
+## Admin console (`admin.html`, footer link)
+Sections: Dashboard · Users & leads (Excel/PDF/CSV) · Theme HTML editor (edit any site file with CodeMirror, preview, commit to GitHub) · Custom code · SEO & GEO · Ad slots · Backlinks · Questions (CSV editor, AI generator, bank) · Payment & VIP · API keys (local-only vault) · Publish.
+
+Design: railway-signal system (Russo One + Chakra Petch, SVG icons), built following pbakaus/impeccable, Leonxlnx/taste-skill, nextlevelbuilder/ui-ux-pro-max-skill and anthropics/skills frontend-design guidance; axe-core clean in dark & light.
 
 **Edits stay in the admin's browser until Publish** (writes `site-config.json` via GitHub API with a fine-grained token, or download & upload manually). API keys/tokens are never published.
 
