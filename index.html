@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" style="color-scheme:dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -24,23 +24,25 @@
 </script>
 </head>
 <body>
+<a class="skip" href="#app">Skip to Content</a>
+<div id="live" class="sr" aria-live="polite" aria-atomic="true"></div>
 <header class="hud" role="banner">
   <div class="wrap">
-    <a class="logo" href="#/home">🚆 Rail<b>Law</b><span class="lg-full"> Arena</span></a>
+    <a class="logo" href="#/home" translate="no" aria-label="RailLaw Arena Home"><span aria-hidden="true">🚆</span> Rail<b>Law</b><span class="lg-full"> Arena</span></a>
     <div class="chips" id="hud">
-      <span class="chip xp" title="XP">⚡ <span id="hudXp">0</span></span>
+      <span class="chip xp" title="XP"><span aria-hidden="true">⚡</span><span class="sr">XP</span> <span id="hudXp">0</span></span>
       <span class="chip" title="Rank" id="hudLvl">Lv1</span>
-      <span class="chip fire" title="Daily streak">🔥 <span id="hudStreak">0</span></span>
+      <span class="chip fire" title="Daily streak"><span aria-hidden="true">🔥</span><span class="sr">Day streak</span> <span id="hudStreak">0</span></span>
     </div>
-    <button class="icon-btn" id="btnMute" aria-label="Sound on/off">🔊</button>
-    <button class="icon-btn" id="btnTheme" aria-label="Light/Dark mode">🌓</button>
-    <button class="icon-btn" id="btnLang" aria-label="Hindi/English">अ</button>
+    <button class="icon-btn" id="btnMute" aria-label="Mute Sound" aria-pressed="false">🔊</button>
+    <button class="icon-btn" id="btnTheme" aria-label="Switch to Light Mode">🌓</button>
+    <button class="icon-btn" id="btnLang" aria-label="Switch to Hindi">अ</button>
   </div>
   <div class="vipstrip hide" id="hudVip"></div>
 </header>
 <div class="wrap"><div class="ad-slot" data-slot="header"></div></div>
 
-<main class="wrap" id="app" role="main">
+<main class="wrap" id="app" role="main" tabindex="-1">
   <!-- Static, crawlable landing content (SEO / GEO). JS views render into #view. -->
   <div id="view"></div>
   <section id="seo" aria-label="Railway CLA exam guide">
@@ -114,14 +116,14 @@
 </footer>
 
 <nav class="nav" aria-label="Main">
-  <a href="#/home" data-r="home"><span class="i">🎮</span><span data-t="arena">Arena</span></a>
-  <a href="#/pyq" data-r="pyq"><span class="i">📚</span><span data-t="pyq">PYQ</span></a>
-  <a href="#/rank" data-r="rank"><span class="i">🏆</span><span data-t="rank">Rank</span></a>
-  <a href="#/vip" data-r="vip" class="vipnav"><span class="i">👑</span><span id="navVip">VIP ₹200</span></a>
+  <a href="#/home" data-r="home"><span class="i" aria-hidden="true">🎮</span><span data-t="arena">Arena</span></a>
+  <a href="#/pyq" data-r="pyq"><span class="i" aria-hidden="true">📚</span><span data-t="pyq">PYQ</span></a>
+  <a href="#/rank" data-r="rank"><span class="i" aria-hidden="true">🏆</span><span data-t="rank">Rank</span></a>
+  <a href="#/vip" data-r="vip" class="vipnav"><span class="i" aria-hidden="true">👑</span><span id="navVip">VIP ₹200</span></a>
 </nav>
 
-<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
-<canvas id="fx"></canvas>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Dialog"><div class="sheet" id="sheet"></div></div>
+<canvas id="fx" aria-hidden="true"></canvas>
 
 <script src="js/config.js"></script>
 <script src="js/questions.js"></script>

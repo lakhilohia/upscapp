@@ -34,11 +34,11 @@ async function loadConfig(){
 }
 
 /* ---------- i18n (UI labels) ---------- */
-const T={en:{arena:"Arena",pyq:"PYQ",rank:"Rank",start:"⚔️ START BATTLE",free:"free questions left",mock:"Mock Test",subjects:"Choose your battlefield",next:"Next ➜"},
+const T={en:{arena:"Arena",pyq:"PYQ",rank:"Rank",start:"⚔️ START BATTLE",free:"free questions left",mock:"Mock Test",subjects:"Choose your battlefield",next:"Next Question ➜"},
  hi:{arena:"अखाड़ा",pyq:"पिछले प्रश्न",rank:"रैंक",start:"⚔️ युद्ध शुरू करें",free:"मुफ़्त प्रश्न बाकी",mock:"मॉक टेस्ट",subjects:"अपना विषय चुनें",next:"अगला ➜"}};
-let LANG=localStorage.getItem("lang")||"en";
+let LANG=localStorage.getItem("lang")||((navigator.languages||[navigator.language||""]).some(l=>/^hi/i.test(l))?"hi":"en");
 const t=k=>(T[LANG]&&T[LANG][k])||T.en[k]||k;
-function applyLang(){document.documentElement.lang=LANG;$$("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));}
+function applyLang(){document.documentElement.lang=LANG;const bl=$("#btnLang");if(bl){bl.textContent=LANG==="en"?"अ":"A";bl.setAttribute("aria-label",LANG==="en"?"Switch to Hindi":"Switch to English");}$$("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));}
 
 /* ---------- Sound (Web Audio) ---------- */
 let AC=null, muted=localStorage.getItem("muted")==="1";
@@ -48,17 +48,23 @@ const SFX={tap:()=>tone(660,.05,"square",.05),win:()=>{tone(523,.1,"triangle");t
  level:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.16,"triangle",.12,i*.1))};
 
 /* ---------- Confetti ---------- */
-function confetti(n=160){const c=$("#fx"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=["#06B6D4","#F59E0B","#10B981","#EF4444","#A78BFA","#fff"];
+const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function confetti(n=160){if(RM())return;const c=$("#fx"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=["#06B6D4","#F59E0B","#10B981","#EF4444","#A78BFA","#fff"];
  const ps=Array.from({length:n},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,s:4+Math.random()*6,r:Math.random()*6,c:cols[Math.random()*cols.length|0]}));
  let f=0;(function loop(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore();});if(++f<200)requestAnimationFrame(loop);else x.clearRect(0,0,c.width,c.height);})();}
-function toast(msg,ms=2200){const d=document.createElement("div");d.className="toast";d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),ms);}
-function popText(txt){const d=document.createElement("div");d.className="combo-pop";d.textContent=txt;document.body.appendChild(d);setTimeout(()=>d.remove(),1150);}
+function toast(msg,ms=2600){$("#live").textContent="";setTimeout(()=>$("#live").textContent=msg,50);const d=document.createElement("div");d.className="toast";d.setAttribute("aria-hidden","true");d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),ms);}
+function popText(txt){$("#live").textContent=txt;const d=document.createElement("div");d.className="combo-pop";d.textContent=txt;document.body.appendChild(d);setTimeout(()=>d.remove(),1150);}
 function floatXp(el,txt){const r=el.getBoundingClientRect();const d=document.createElement("div");d.className="xp-float";d.textContent=txt;d.style.left=(r.right-80)+"px";d.style.top=r.top+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1000);}
 
 /* ---------- Modal ---------- */
-let MLOCK=false;
-function modal(html,{lock=false}={}){MLOCK=lock;const m=$("#modal");$("#sheet").innerHTML=html;m.classList.add("on");m.onclick=e=>{if(!lock&&e.target===m)closeModal();};}
-function closeModal(){MLOCK=false;$("#modal").classList.remove("on");}
+let MLOCK=false,LASTFOCUS=null;
+function modal(html,{lock=false}={}){MLOCK=lock;const m=$("#modal"),sh=$("#sheet");LASTFOCUS=document.activeElement;sh.innerHTML=html;m.classList.add("on");
+  const h=sh.querySelector("h2");m.setAttribute("aria-label",h?h.textContent:"Dialog");
+  m.onclick=e=>{if(!lock&&e.target===m)closeModal();};$$("a[href^='#']",sh).forEach(a=>a.addEventListener("click",()=>{MLOCK=false;closeModal();}));
+  const f=sh.querySelector("button,a[href],input");if(f)setTimeout(()=>f.focus({preventScroll:true}),60);}
+document.addEventListener("keydown",e=>{const m=$("#modal");if(!m.classList.contains("on"))return;if(e.key==="Escape"&&!MLOCK)closeModal();
+  if(e.key==="Tab"){const fs=$$("button:not([disabled]),a[href],input,select,textarea",$("#sheet"));if(!fs.length)return;const a=fs[0],z=fs[fs.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
+function closeModal(){const was=$("#modal").classList.contains("on");MLOCK=false;$("#modal").classList.remove("on");if(was&&LASTFOCUS&&document.contains(LASTFOCUS))LASTFOCUS.focus({preventScroll:true});}
 
 /* ---------- User / profile ---------- */
 let ME=null;
@@ -69,6 +75,8 @@ const isVip=()=>!!(ME&&ME.vipExpiry&&ME.vipExpiry>Date.now());
 const freeLeft=()=>ME?Math.max(0,CFG.freeLimit+(ME.bonusUsed?CFG.referralBonus:0)-(ME.freeUsed||0)):CFG.freeLimit;
 function rankOf(xp){let i=0;RANKS.forEach((r,k)=>{if(xp>=r[0])i=k;});return {lvl:i+1,name:RANKS[i][1],min:RANKS[i][0],next:RANKS[i+1]?RANKS[i+1][0]:null};}
 function fmtLeft(ms){const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5),m=Math.floor(ms%36e5/6e4);return d+"D "+h+"H"+(d?"":" "+m+"M");}
+const DTF=new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"short"}),DF=new Intl.DateTimeFormat("en-IN",{dateStyle:"medium"});
+const INR=new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0});
 function orderStatus(u){if(u.vipExpiry&&u.vipExpiry>Date.now())return "VIP Active";if(u.vipExpiry)return "VIP Expired";if(u.paymentClicked)return "Abandoned / Pending";return "Free Lead";}
 
 /* Lead sync to admin webhook (e.g. Google Apps Script). Fire-and-forget. */
@@ -100,7 +108,10 @@ async function router(){const [path,qs]=(location.hash.slice(1)||"/home").split(
   const name=path.replace(/^\//,"")||"home";if(!MLOCK)closeModal();
   $$(".nav a").forEach(a=>a.classList.toggle("on",a.dataset.r===name||(name==="play"&&a.dataset.r==="home")));
   $("#seo").classList.toggle("hide",name!=="home");
-  const fn=routes[name]||routes.home;window.scrollTo(0,0);await fn(p);applyLang();}
+  const fn=routes[name]||routes.home;window.scrollTo(0,0);await fn(p);applyLang();
+  const TITLES={play:"Battle Arena",mock:"Mock Test",vip:"VIP Pass",rank:"Practice League",admin:"Admin Console",register:"Create Profile",home:"Railway CLA MCQ Arena"};
+  if(!$("#view h1")&&$("#seo").classList.contains("hide")){const h=document.createElement("h1");h.className="sr";h.textContent=TITLES[name]||"RailLaw Arena";$("#view").prepend(h);}if(ROUTED&&!$("#modal").classList.contains("on"))$("#app").focus({preventScroll:true});ROUTED=true;}
+let ROUTED=false;
 window.addEventListener("hashchange",router);
 
 /* ---------- Views ---------- */
@@ -130,15 +141,19 @@ routes.register=async()=>{
   V(`<section class="card" style="margin-top:18px">
    <h1 style="margin-top:0">🚆 Enter the Railway Law Arena</h1>
    <p class="mut">Create your fighter profile to play <b>${CFG.freeLimit} free MCQs</b>. Earn XP, build combos, climb from <i>Law Cadet</i> to <i>Chief Law Legend</i>.</p>
-   <form id="reg" autocomplete="on">
-    <label>Full Name</label><input name="name" required minlength="2" maxlength="60" autocomplete="name">
-    <label>Mobile Number (10-digit)</label><input name="mobile" required pattern="[6-9][0-9]{9}" inputmode="numeric" maxlength="10" autocomplete="tel-national">
-    <label>Email</label><input name="email" type="email" required autocomplete="email">
-    <label>City / Address</label><input name="city" required maxlength="120" autocomplete="address-level2">
-    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500"><input type="checkbox" required style="width:auto;min-height:auto;margin-top:3px"> I agree to the <a href="#/terms">Terms</a> &amp; <a href="#/privacy">Privacy Policy</a> and consent to be contacted on WhatsApp/phone about my account.</label>
+   <form id="reg" autocomplete="on" novalidate>
+    <label for="f-name">Full Name</label><input id="f-name" name="name" required minlength="2" maxlength="60" autocomplete="name" placeholder="e.g. Rahul Sharma…"><div class="err" id="e-name"></div>
+    <label for="f-mobile">Mobile Number (10-digit)</label><input id="f-mobile" name="mobile" type="tel" required pattern="[6-9][0-9]{9}" inputmode="numeric" maxlength="10" autocomplete="tel-national" spellcheck="false" placeholder="e.g. 98XXXXXXXX…"><div class="err" id="e-mobile"></div>
+    <label for="f-email">Email</label><input id="f-email" name="email" type="email" required autocomplete="email" spellcheck="false" autocapitalize="none" placeholder="e.g. you@gmail.com…"><div class="err" id="e-email"></div>
+    <label for="f-city">City / Address</label><input id="f-city" name="city" required maxlength="120" autocomplete="address-level2" placeholder="e.g. Guwahati, Assam…"><div class="err" id="e-city"></div>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;padding:8px 0;cursor:pointer"><input name="agree" type="checkbox" required style="width:22px;min-height:22px;margin-top:2px;flex:0 0 22px"> <span>I agree to the <a href="#/terms">Terms</a> &amp; <a href="#/privacy">Privacy Policy</a> and consent to be contacted on WhatsApp/phone about my account.</span></label><div class="err" id="e-agree"></div>
     <button class="btn block" style="margin-top:14px">🎮 Create Profile &amp; Play Free</button>
    </form></section>`);
-  $("#reg").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+  $("#reg").onsubmit=async e=>{e.preventDefault();const fm=e.target;
+    const msgs={name:"Enter your full name (at least 2 letters).",mobile:"Enter a valid 10-digit mobile starting with 6–9.",email:"Enter a valid email, e.g. you@gmail.com.",city:"Enter your city so we can reach you.",agree:"Tick the box to accept the Terms & Privacy Policy."};let first=null;
+    for(const k in msgs){const el=fm.elements[k],bad=!el.checkValidity();el.setAttribute("aria-invalid",bad);$("#e-"+k).textContent=bad?msgs[k]:"";if(bad){el.setAttribute("aria-describedby","e-"+k);first=first||el;}}
+    if(first){first.focus();return;}const btn=fm.querySelector("button");btn.disabled=true;btn.textContent="Creating Profile…";
+    const f=Object.fromEntries(new FormData(fm));
     const mobile=f.mobile.trim();let u=await db.get("users",mobile);
     if(!u)u={mobile,name:f.name.trim(),email:f.email.trim(),city:f.city.trim(),regDate:new Date().toISOString(),xp:0,attempted:0,correct:0,freeUsed:0,done:[],streak:0,paymentClicked:false,waJoined:false,vipExpiry:0,txns:[]};
     else Object.assign(u,{name:f.name.trim(),email:f.email.trim(),city:f.city.trim()});
@@ -153,7 +168,7 @@ function startBattle(subject){
   if(!ME)return go("#/register");
   if(!isVip()&&freeLeft()<=0)return paywall();
   const qs=pickQs(q=>!subject||q.s===subject,10);
-  if(!qs.length)return toast("No questions in this subject yet");
+  if(!qs.length)return toast("No questions in this subject yet – pick another subject.");
   B={qs,i:0,score:0,combo:0,best:0,xp:0,subject};go("#/play");
 }
 routes.play=async()=>{if(!B)return go("#/home");renderQ();};
@@ -180,7 +195,7 @@ function renderQ(){
 async function answer(btn){
   if(!isVip()&&freeLeft()<=0){return paywall();}
   SFX.tap();const q=B.qs[B.i],oi=+btn.dataset.oi,ok=oi===q.a;
-  $$(".opt").forEach(b=>{b.disabled=true;if(+b.dataset.oi===q.a)b.classList.add("ok");});
+  $$(".opt").forEach(b=>{b.disabled=true;if(+b.dataset.oi===q.a){b.classList.add("ok");b.setAttribute("aria-label","Correct answer: "+b.textContent);}});
   const before=rankOf(ME.xp).lvl;
   if(ok){B.combo++;B.best=Math.max(B.best,B.combo);B.score++;const mult=B.combo>=5?3:B.combo>=3?2:1;const gain=XP_BASE*mult;B.xp+=gain;ME.xp+=gain;ME.correct++;
     SFX.win();floatXp(btn,"+"+gain+" XP");
@@ -188,9 +203,9 @@ async function answer(btn){
   }else{btn.classList.add("bad");B.combo=0;SFX.lose();if(navigator.vibrate)navigator.vibrate(120);}
   ME.attempted++;if(!isVip())ME.freeUsed=(ME.freeUsed||0)+1;
   ME.done=[...new Set([...(ME.done||[]),q.id])].slice(-3000);touchStreak();await saveMe();renderHud();
-  $("#expl").classList.add("open");$("#nextWrap").classList.remove("hide");
+  $("#live").textContent=ok?"Correct! Explanation shown below.":"Wrong answer. Correct option highlighted; explanation shown below.";$("#expl").classList.add("open");$("#nextWrap").classList.remove("hide");setTimeout(()=>$("#next")?.focus({preventScroll:true}),80);
   $("#next").onclick=()=>{B.i++;if(B.i>=B.qs.length)return finishBattle();if(!isVip()&&freeLeft()<=0)return paywall();renderQ();window.scrollTo(0,0);};
-  const after=rankOf(ME.xp);if(after.lvl>before){setTimeout(()=>{SFX.level();confetti();modal(`<div style="text-align:center"><div style="font-size:56px">🏅</div><h2>LEVEL UP!</h2><p class="price" style="font-size:26px">Lv${after.lvl} · ${esc(after.name)}</p><button class="btn block" onclick="CLA.closeModal()">Keep Battling ⚔️</button></div>`);},500);}
+  const after=rankOf(ME.xp);if(after.lvl>before){setTimeout(()=>{SFX.level();confetti();modal(`<div style="text-align:center"><div style="font-size:56px" aria-hidden="true">🏅</div><h2>LEVEL UP!</h2><p class="price" style="font-size:26px">Lv${after.lvl} · ${esc(after.name)}</p><button class="btn block" id="keepB">Keep Battling ⚔️</button></div>`);$("#keepB").onclick=closeModal;},500);}
 }
 function finishBattle(){
   const r=rankOf(ME.xp);if(B.score>=7)confetti();SFX.level();
@@ -252,16 +267,16 @@ function paywall(){
   const canBonus=!ME.bonusUsed&&CFG.referralBonus>0;
   modal(`<div class="vip-glow" style="border-radius:18px;padding:14px">${vipPitch()}</div>
    ${canBonus?`<button class="btn ghost block" id="bonus" style="margin-top:10px">🎁 Share on WhatsApp → get ${CFG.referralBonus} bonus free questions</button>`:""}
-   <button class="btn ghost block" style="margin-top:10px" onclick="CLA.closeModal();location.hash='#/home'">Maybe later</button>`);
+   <a class="btn ghost block" style="margin-top:10px" href="#/home">Maybe Later</a>`);
   $("#payNow").onclick=payNow;
   if(canBonus)$("#bonus").onclick=async()=>{const url=CFG.siteUrl||location.href;window.open("https://wa.me/?text="+encodeURIComponent("🚆 Free Railway Chief Law Assistant MCQ Arena – Railways Act, D&A Rules, Constitution with explanations. Play 10 free: "+url),"_blank","noopener");ME.bonusUsed=true;await saveMe();closeModal();toast(`🎁 +${CFG.referralBonus} bonus questions unlocked!`);};
 }
 async function payNow(){ME.paymentClicked=true;ME.paymentClickedAt=new Date().toISOString();await saveMe();await kvSet("payIntent",{mobile:ME.mobile,ts:Date.now()});syncLead("payment_click");
   location.href=CFG.paymentUrl;}
 routes.vip=async()=>{if(!ME)return routes.register();
-  if(isVip())V(`<section class="card vip-glow" style="margin-top:16px;text-align:center"><div style="font-size:54px">👑</div><h1>VIP ACTIVE</h1><p class="price" style="font-size:28px">${fmtLeft(ME.vipExpiry-Date.now())} LEFT</p><p class="mut">Valid till ${new Date(ME.vipExpiry).toLocaleString("en-IN")}</p>
+  if(isVip())V(`<section class="card vip-glow" style="margin-top:16px;text-align:center"><div style="font-size:54px">👑</div><h1>VIP ACTIVE</h1><p class="price" style="font-size:28px">${fmtLeft(ME.vipExpiry-Date.now())} LEFT</p><p class="mut">Valid till ${DTF.format(ME.vipExpiry)}</p>
     <div class="row" style="margin-top:12px"><a class="btn" href="#/home">⚔️ Battle</a><a class="btn green" href="${esc(CFG.waGroupUrl)}" target="_blank" rel="noopener">💬 VIP WhatsApp Group</a></div></section>`);
-  else{V(`<section class="card vip-glow" style="margin-top:16px">${vipPitch()}${ME.vipExpiry?`<p class="pill-bad" style="text-align:center;margin-top:10px">Your VIP expired on ${new Date(ME.vipExpiry).toLocaleDateString("en-IN")}. Renew ₹${CFG.price} for the next ${CFG.validityDays} days.</p>`:""}</section>`);$("#payNow").onclick=payNow;}};
+  else{V(`<section class="card vip-glow" style="margin-top:16px">${vipPitch()}${ME.vipExpiry?`<p class="pill-bad" style="text-align:center;margin-top:10px">Your VIP expired on ${DF.format(ME.vipExpiry)}. Renew ₹${CFG.price} for the next ${CFG.validityDays} days.</p>`:""}</section>`);$("#payNow").onclick=payNow;}};
 
 /* Return from Cashfree: ?payment=success&txn_id=... */
 async function handlePaymentParam(){const p=new URLSearchParams(location.search);if(p.get("payment")!=="success")return false;
@@ -277,14 +292,14 @@ async function paymentReturn(pend){
    <p class="mut"><b>Step 1 of 2:</b> Join the Official VIP Aspirants WhatsApp Group</p>
    <a class="btn green block" id="waJoin" href="${esc(CFG.waGroupUrl)}" target="_blank" rel="noopener" style="margin-top:10px">💬 Join VIP WhatsApp Group &amp; Activate Account</a>
    <p class="small mut" style="margin-top:10px"><b>Step 2:</b> Come back to this tab – your ${CFG.validityDays}-day VIP unlocks automatically.</p>
-   <button class="btn ghost block hide" id="actNow" style="margin-top:8px">✅ I've joined – Activate VIP now</button></div>`,{lock:true});
+   <button class="btn ghost block hide" id="actNow" style="margin-top:8px">✅ I've Joined – Activate VIP Now</button></div>`,{lock:true});
   $("#waJoin").onclick=async()=>{ME.waJoined=true;await saveMe();await kvSet("waPending",true);setTimeout(()=>$("#actNow")&&$("#actNow").classList.remove("hide"),1500);};
   $("#actNow").onclick=activateVip;}
 async function activateVip(){const pend=await kvGet("pendingPayment");if(!pend||!ME)return;
   const base=isVip()?ME.vipExpiry:Date.now();ME.vipStart=Date.now();ME.vipExpiry=base+CFG.validityDays*DAY;ME.txns=[...(ME.txns||[]),pend.txn];ME.paid=true;ME.waJoined=true;
   await saveMe();await db.del("kv","pendingPayment");await db.del("kv","waPending");syncLead("vip_activated");renderHud();
   confetti(260);SFX.level();
-  modal(`<div style="text-align:center"><div style="font-size:60px">👑</div><h2>VIP UNLOCKED!</h2><p class="price" style="font-size:24px">${CFG.validityDays} DAYS FULL ACCESS</p><p class="mut">All ${POOL.length}+ MCQs, unlimited battles &amp; mock tests are now open.</p><button class="btn gold block" onclick="CLA.closeModal();location.hash='#/home'">⚔️ Enter VIP Arena</button></div>`);}
+  modal(`<div style="text-align:center"><div style="font-size:60px">👑</div><h2>VIP UNLOCKED!</h2><p class="price" style="font-size:24px">${CFG.validityDays} DAYS FULL ACCESS</p><p class="mut">All ${POOL.length}+ MCQs, unlimited battles &amp; mock tests are now open.</p><a class="btn gold block" href="#/home">⚔️ Enter VIP Arena</a></div>`);}
 async function onReturn(){if(document.visibilityState!=="visible")return;if(await kvGet("waPending")&&await kvGet("pendingPayment"))activateVip();}
 document.addEventListener("visibilitychange",onReturn);window.addEventListener("focus",onReturn);
 
@@ -311,8 +326,9 @@ function applyConfig(){const s=CFG.seo||{};if(s.title)document.title=s.title;set
 async function boot(){
   $("#yr").textContent=new Date().getFullYear();
   const th=localStorage.getItem("theme");if(th)document.documentElement.dataset.theme=th;
-  $("#btnTheme").onclick=()=>{const n=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=n;localStorage.setItem("theme",n);};
-  $("#btnMute").textContent=muted?"🔇":"🔊";$("#btnMute").onclick=()=>{muted=!muted;localStorage.setItem("muted",muted?"1":"0");$("#btnMute").textContent=muted?"🔇":"🔊";};
+  const setTheme=n=>{document.documentElement.dataset.theme=n;document.documentElement.style.colorScheme=n;$('meta[name="theme-color"]').content=n==="light"?"#F1F5F9":"#090D16";$("#btnTheme").setAttribute("aria-label",n==="light"?"Switch to Dark Mode":"Switch to Light Mode");};setTheme(document.documentElement.dataset.theme);
+  $("#btnTheme").onclick=()=>{const n=document.documentElement.dataset.theme==="light"?"dark":"light";setTheme(n);localStorage.setItem("theme",n);};
+  const setMute=()=>{const b=$("#btnMute");b.textContent=muted?"🔇":"🔊";b.setAttribute("aria-pressed",muted);b.setAttribute("aria-label",muted?"Unmute Sound":"Mute Sound");};setMute();$("#btnMute").onclick=()=>{muted=!muted;localStorage.setItem("muted",muted?"1":"0");setMute();};
   $("#btnLang").onclick=()=>{LANG=LANG==="en"?"hi":"en";localStorage.setItem("lang",LANG);router();};
   await loadConfig();await loadMe();await buildPool();applyConfig();
   const handled=await handlePaymentParam();
