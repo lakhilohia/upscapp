@@ -4,7 +4,7 @@ Gamified, mobile-first, offline-ready MCQ platform (HTML + CSS + vanilla JS + In
 
 ## Deploy (GitHub Pages)
 1. Repo → Settings → Pages → Source: branch `main`, folder `/ (root)`.
-2. Site URL: `https://lakhilohia.github.io/upscapp/` (update in Admin → Payment/VIP & SEO if different; also `robots.txt`, `sitemap.xml`, canonical in `index.html`).
+2. Netlify: drag `raillaw-arena-netlify.zip` contents to app.netlify.com/drop – see NETLIFY-HOSTING-GUIDE.md.
 3. **Cashfree form** (`payments.cashfree.com/forms/railway`) → Settings → Return/Redirect URL: `https://lakhilohia.github.io/upscapp/?payment=success`
 
 ## Flow
