@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lakhilohia.github.io/upscapp/sitemap.xml
