@@ -71,7 +71,10 @@ let ME=null;
 const today=()=>new Date().toISOString().slice(0,10);
 async function loadMe(){const m=await kvGet("current");ME=m?await db.get("users",m):null;return ME;}
 async function saveMe(){if(ME)await db.put("users",ME);}
-const isVip=()=>!!(ME&&ME.vipExpiry&&ME.vipExpiry>Date.now());
+/* Admin (logged in once on admin.html on this device) = unlimited free access to every question */
+const isAdm=()=>{try{return localStorage.getItem("claAdminUnlock")==="1";}catch(e){return false;}};
+const isVip=()=>isAdm()||!!(ME&&ME.vipExpiry&&ME.vipExpiry>Date.now());
+const vipLeft=()=>isAdm()?"UNLIMITED":fmtLeft(ME.vipExpiry-Date.now());
 const freeLeft=()=>ME?Math.max(0,CFG.freeLimit+(ME.bonusUsed?CFG.referralBonus:0)-(ME.freeUsed||0)):CFG.freeLimit;
 function rankOf(xp){let i=0;RANKS.forEach((r,k)=>{if(xp>=r[0])i=k;});return {lvl:i+1,name:RANKS[i][1],min:RANKS[i][0],next:RANKS[i+1]?RANKS[i+1][0]:null};}
 function fmtLeft(ms){const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5),m=Math.floor(ms%36e5/6e4);return d+"D "+h+"H"+(d?"":" "+m+"M");}
@@ -80,14 +83,14 @@ const INR=new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximum
 function orderStatus(u){if(u.vipExpiry&&u.vipExpiry>Date.now())return "VIP Active";if(u.vipExpiry)return "VIP Expired";if(u.paymentClicked)return "Abandoned / Pending";return "Free Lead";}
 
 /* Lead sync to admin webhook (e.g. Google Apps Script). Fire-and-forget. */
-function syncLead(event){const url=CFG.leadWebhook;if(!url||!ME)return;
+function syncLead(event){const url=CFG.leadWebhook;if(!url||!ME||isAdm())return;
   const body={event,ts:new Date().toISOString(),name:ME.name,mobile:ME.mobile,email:ME.email,city:ME.city,regDate:ME.regDate,xp:ME.xp,rank:rankOf(ME.xp).name,attempted:ME.attempted,paymentClicked:ME.paymentClicked?"Yes":"No",waJoined:ME.waJoined?"Yes":"No",status:orderStatus(ME),amount:ME.vipExpiry?CFG.price:0,expiry:ME.vipExpiry?new Date(ME.vipExpiry).toISOString():""};
   try{fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});}catch(e){}}
 
 function touchStreak(){const d=today();if(ME.lastActive===d)return;const y=new Date(Date.now()-DAY).toISOString().slice(0,10);ME.streak=ME.lastActive===y?(ME.streak||0)+1:1;ME.lastActive=d;}
 
 function renderHud(){const xp=ME?ME.xp:0,r=rankOf(xp);$("#hudXp").textContent=xp;$("#hudLvl").textContent="Lv"+r.lvl;$("#hudLvl").title=r.name;$("#hudStreak").textContent=ME?(ME.streak||0):0;
-  const v=$("#hudVip");if(isVip()){v.classList.remove("hide");v.textContent="VIP ACTIVE · "+fmtLeft(ME.vipExpiry-Date.now())+" LEFT";$("#navVip").textContent="VIP";}
+  const v=$("#hudVip");if(isVip()){v.classList.remove("hide");v.textContent=isAdm()?"ADMIN · UNLIMITED ACCESS":"VIP ACTIVE · "+vipLeft()+" LEFT";$("#navVip").textContent="VIP";}
   else{v.classList.add("hide");$("#navVip").textContent="VIP ₹"+CFG.price;}}
 
 /* ---------- Questions pool ---------- */
@@ -132,7 +135,7 @@ routes.home=async()=>{
   if(!ME)return routes.register();
   const r=rankOf(ME.xp),nextName=r.next?RANKS[r.lvl][1].replace(" (RRB Topper)",""):null;
   const rows=Object.entries(window.CLA_SUBJECTS).map(([k,v],i)=>{const n=POOL.filter(q=>q.s===k).length;return `<li><button class="line" data-s="${k}"><span class="ln">${String(i+1).padStart(2,"0")}</span><span class="lt">${esc(v)}</span><span class="lc">${n}</span>${ic("chev")}</button></li>`;}).join("");
-  const left=isVip()?`<span class="tkt vip">${ic("crown")} VIP · ${fmtLeft(ME.vipExpiry-Date.now())} left</span>`:`<span class="tkt">${ic("ticket")} ${freeLeft()} free ${freeLeft()===1?"question":"questions"} left</span>`;
+  const left=isVip()?`<span class="tkt vip">${ic("crown")} ${isAdm()?"Admin · unlimited":"VIP · "+vipLeft()+" left"}</span>`:`<span class="tkt">${ic("ticket")} ${freeLeft()} free ${freeLeft()===1?"question":"questions"} left</span>`;
   V(`<section class="hero" aria-labelledby="hh">
     <p class="hello">Welcome back, ${esc(ME.name.split(" ")[0])}</p>
     <h1 id="hh" class="display">${nextName?`Next stop: ${esc(nextName)}`:"Terminus reached. Chief Law Legend."}</h1>
@@ -302,7 +305,7 @@ function paywall(){
 async function payNow(){ME.paymentClicked=true;ME.paymentClickedAt=new Date().toISOString();await saveMe();await kvSet("payIntent",{mobile:ME.mobile,ts:Date.now()});syncLead("payment_click");
   location.href=CFG.paymentUrl;}
 routes.vip=async()=>{if(!ME)return routes.register();
-  if(isVip())V(`<section class="hero slim center"><div class="medal">${ic("crown")}</div><h1 class="display">VIP active</h1><p class="big-gold">${fmtLeft(ME.vipExpiry-Date.now())} left</p><p class="sub">Valid till ${DTF.format(ME.vipExpiry)}</p>
+  if(isVip())V(`<section class="hero slim center"><div class="medal">${ic("crown")}</div><h1 class="display">VIP active</h1><p class="big-gold">${vipLeft()}${isAdm()?"":" left"}</p><p class="sub">${isAdm()?"Admin access on this device – all "+POOL.length+" questions free":"Valid till "+DTF.format(ME.vipExpiry)}</p>
     <div class="cta-row"><a class="btn primary xl" href="#/home">${ic("swords")}<span>Battle</span></a><a class="btn wa xl" href="${esc(CFG.waGroupUrl)}" target="_blank" rel="noopener">${ic("chat")}<span>VIP WhatsApp group</span></a></div></section>`);
   else{V(`<section class="paywall-page"><h1 class="display center">${ME.vipExpiry?"Renew your VIP pass":"Unlock the full arena"}</h1>${ME.vipExpiry?`<p class="pill-bad center">Your VIP expired on ${DF.format(ME.vipExpiry)}. Renew ₹${CFG.price} for the next ${CFG.validityDays} days.</p>`:""}${vipTicket()}</section>`);$("#payNow").onclick=payNow;}};
 
@@ -323,7 +326,7 @@ async function paymentReturn(pend){
   $("#waJoin").onclick=async()=>{ME.waJoined=true;await saveMe();await kvSet("waPending",true);setTimeout(()=>$("#actNow")&&$("#actNow").classList.remove("hide"),1500);};
   $("#actNow").onclick=activateVip;}
 async function activateVip(){const pend=await kvGet("pendingPayment");if(!pend||!ME)return;
-  const base=isVip()?ME.vipExpiry:Date.now();ME.vipStart=Date.now();ME.vipExpiry=base+CFG.validityDays*DAY;ME.txns=[...(ME.txns||[]),pend.txn];ME.paid=true;ME.waJoined=true;
+  const base=(ME.vipExpiry||0)>Date.now()?ME.vipExpiry:Date.now();ME.vipStart=Date.now();ME.vipExpiry=base+CFG.validityDays*DAY;ME.txns=[...(ME.txns||[]),pend.txn];ME.paid=true;ME.waJoined=true;
   await saveMe();await db.del("kv","pendingPayment");await db.del("kv","waPending");syncLead("vip_activated");renderHud();
   confetti(260);SFX.level();
   modal(`<div class="center"><div class="medal">${ic("crown")}</div><h2 class="display">VIP unlocked</h2><p class="big-gold">${CFG.validityDays} days of full access</p><p class="sub">All ${POOL.length}+ MCQs, unlimited battles and mock tests are open.</p><a class="btn gold xl block" href="#/home">${ic("swords")}<span>Enter the VIP arena</span></a></div>`);}
@@ -357,7 +360,9 @@ async function boot(){
   $("#btnTheme").onclick=()=>{const n=document.documentElement.dataset.theme==="light"?"dark":"light";setTheme(n);localStorage.setItem("theme",n);};
   const setMute=()=>{const b=$("#btnMute");b.innerHTML=ic(muted?"mute":"vol");b.setAttribute("aria-pressed",muted);b.setAttribute("aria-label",muted?"Unmute Sound":"Mute Sound");};setMute();$("#btnMute").onclick=()=>{muted=!muted;localStorage.setItem("muted",muted?"1":"0");setMute();};
   $("#btnLang").onclick=()=>{LANG=LANG==="en"?"hi":"en";localStorage.setItem("lang",LANG);router();};
-  await loadConfig();await loadMe();await buildPool();applyConfig();
+  await loadConfig();await loadMe();
+  if(isAdm()&&!ME){ME={mobile:"admin",name:"Admin",email:"",city:"",regDate:new Date().toISOString(),xp:0,attempted:0,correct:0,freeUsed:0,done:[],streak:0,paymentClicked:false,waJoined:false,vipExpiry:0,txns:[]};await saveMe();await kvSet("current","admin");}
+  await buildPool();applyConfig();
   const handled=await handlePaymentParam();
   if(!handled&&ME&&await kvGet("pendingPayment")&&!(await kvGet("waPending")))paymentReturn(await kvGet("pendingPayment"));
   await router();

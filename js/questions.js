@@ -3,7 +3,8 @@
 window.CLA_SUBJECTS = {
   rly: "Railway Acts & Rules", const: "Constitution", labour: "Labour Laws", cpc: "CPC & Limitation",
   contract: "Contract & Arbitration", admin: "Admin Law, RTI & Consumer", crim: "BNS / BNSS / BSA",
-  ol: "Rajbhasha & Railway GK", maths: "Maths & Reasoning", ca: "Current Affairs"
+  ol: "Rajbhasha & Railway GK", gk: "General Awareness & Computer", sci: "General Science",
+  reason: "Reasoning", maths: "Mathematics", ca: "Current Affairs"
 };
 window.CLA_SEED = [
 /* ---------- Railway Acts & Rules ---------- */

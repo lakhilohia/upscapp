@@ -45,7 +45,7 @@ async function ghPut(path,text,msg){const {url,s,H}=await gh(path);let sha=null;
 /* ---------- shell ---------- */
 const NAV=[["Overview",[["dash","Dashboard","dash"],["users","Users & leads","users"]]],
  ["Website",[["theme","Theme HTML editor","code"],["custom","Custom code","file"],["seo","SEO & GEO","search"],["ads","Ad slots","mega"],["links","Backlinks","link"]]],
- ["Content",[["questions","Questions (CSV & AI)","table"]]],
+ ["Content",[["mcq","All MCQs (practice)","book"],["questions","Questions (CSV & AI)","table"]]],
  ["Business",[["pay","Payment & VIP","pay"],["keys","API keys","key"],["publish","Publish","rocket"]]]];
 const ALL=NAV.flatMap(g=>g[1]);
 function shell(){const cur=(location.hash.slice(1)||"dash").split("?")[0];
@@ -54,7 +54,7 @@ function shell(){const cur=(location.hash.slice(1)||"dash").split("?")[0];
    <div class="foot"><a href="index.html" target="_blank" rel="noopener">${ic("eye")}View site</a><a href="#" id="logout">${ic("logout")}Log out</a></div></aside>
    <div><nav class="mob-nav" aria-label="Admin sections">${ALL.map(([k,l,i])=>`<a href="#${k}" ${k===cur?'aria-current="page"':""}>${ic(i)}${l}</a>`).join("")}<a href="#" id="logout2">${ic("logout")}Log out</a></nav>
    <main class="main" id="pane" tabindex="-1"></main></div></div>`;
-  const lo=e=>{e.preventDefault();sessionStorage.removeItem("claAdmin");location.reload();};$("#logout").onclick=lo;$("#logout2").onclick=lo;
+  const lo=e=>{e.preventDefault();sessionStorage.removeItem("claAdmin");try{localStorage.removeItem("claAdminUnlock");}catch(e){}location.reload();};$("#logout").onclick=lo;$("#logout2").onclick=lo;
   const f=PAGES[cur]||PAGES.dash;f();}
 const head=(t,p,acts="")=>`<div class="page-head"><div><h1>${t}</h1>${p?`<p>${p}</p>`:""}</div><div class="acts">${acts}</div></div>`;
 window.addEventListener("hashchange",()=>{if(!sessionStorage.getItem("claAdmin"))return;if(DIRTY&&!confirm("You have unsaved changes. Leave this section?"))return;DIRTY=false;shell();});
@@ -70,7 +70,7 @@ function login(){
    <button class="btn primary block" style="margin-top:16px">Log in</button></form></main>`;
   $("#lf").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const n=+(sessionStorage.getItem("claTry")||0);
     if(n>=5){$("#a-err").textContent="Too many attempts. Close this tab and try again later.";return;}
-    if(await sha(f.u.trim()+"|"+f.p)===HASH){sessionStorage.setItem("claAdmin","1");const d=await draft();C.cfg=C.deepMerge(C.cfg,d);await C.buildPool();shell();}
+    if(await sha(f.u.trim()+"|"+f.p)===HASH){sessionStorage.setItem("claAdmin","1");try{localStorage.setItem("claAdminUnlock","1");}catch(e){}const d=await draft();C.cfg=C.deepMerge(C.cfg,d);await C.buildPool();shell();}
     else{sessionStorage.setItem("claTry",n+1);$("#a-err").textContent="Wrong username or password. Check Caps Lock and try again.";$("#a-u").focus();}};
   $("#a-u").focus();
 }
@@ -172,6 +172,21 @@ PAGES.ads=async()=>{const a=C.cfg.ads,K=["header","infeed","sidebar","footer"],N
   $("#pane").innerHTML=head("Ad slots","Paste AdSense, AdMob web or affiliate banner code into any slot and switch it on.",`<button class="btn primary" id="sv">Save</button>`)+K.map(k=>`<section class="panel"><div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">${N[k]}</h2><label class="check" style="margin:0"><input type="checkbox" data-on="${k}" ${a[k]?.on?"checked":""}><span>Enabled</span></label></div><div id="ad-${k}"></div></section>`).join("");
   const eds={};for(const k of K)eds[k]=await makeEditor($("#ad-"+k),a[k]?.html||"","htmlmixed",{short:true,label:N[k]+" ad code"});
   $("#sv").onclick=()=>{const ads={};K.forEach(k=>ads[k]={on:$(`[data-on="${k}"]`).checked,html:eds[k].get()});saveDraft({ads});};};
+PAGES.mcq=()=>{const SUB=window.CLA_SUBJECTS,PER=25;let f="",sub="",pg=0,show=false;
+  $("#pane").innerHTML=head("All MCQs",`All ${C.pool.length.toLocaleString("en-IN")} questions, free for you. Read them here with answers, or play them in the Arena – on this device the paywall is off for you.`,
+   `<a class="btn gold" href="index.html#/home" target="_blank" rel="noopener">${ic("rocket")}Play in Arena</a>`)+
+   `<section class="panel"><div class="toolbar"><label class="sr-only" for="qs">Search questions</label><input id="qs" type="search" placeholder="Search e.g. Section 124A, Article 21, train…" autocomplete="off">
+    <label class="sr-only" for="qf">Subject</label><select id="qf"><option value="">All subjects</option>${Object.entries(SUB).map(([k,v])=>`<option value="${k}">${esc(v)} (${C.pool.filter(q=>q.s===k).length})</option>`).join("")}</select>
+    <label class="chk"><input type="checkbox" id="qa"> Show answers</label></div><p class="hint" id="qc" aria-live="polite"></p><ol class="mcq-list" id="ql"></ol>
+    <div class="toolbar"><button class="btn ghost" id="qp">Previous</button><button class="btn ghost" id="qn">Next</button></div></section>`;
+  const draw=()=>{const t=f.toLowerCase();const L=C.pool.filter(q=>(!sub||q.s===sub)&&(!t||(q.q+" "+q.o.join(" ")).toLowerCase().includes(t)));
+    const max=Math.max(0,Math.ceil(L.length/PER)-1);pg=Math.min(pg,max);const P=L.slice(pg*PER,pg*PER+PER);
+    $("#qc").textContent=`${L.length.toLocaleString("en-IN")} questions · page ${pg+1} of ${max+1}`;$("#qp").disabled=pg===0;$("#qn").disabled=pg>=max;
+    $("#ql").start=pg*PER+1;$("#ql").innerHTML=P.map(q=>`<li><p class="mq"><span class="tag">${esc(SUB[q.s]||q.s)}</span> ${esc(q.q)}</p><ol class="mo" type="A">${q.o.map((o,i)=>`<li class="${show&&i===q.a?"ok":""}">${esc(o)}${show&&i===q.a?" ✓":""}</li>`).join("")}</ol>
+      <details ${show?"open":""}><summary>Answer &amp; explanation</summary><p><b>${"ABCD"[q.a]}. ${esc(q.o[q.a])}</b></p><p class="pre">${esc(q.e||"")}</p></details></li>`).join("");};
+  let tm;$("#qs").oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{f=e.target.value.trim();pg=0;draw();},200);};
+  $("#qf").onchange=e=>{sub=e.target.value;pg=0;draw();};$("#qa").onchange=e=>{show=e.target.checked;draw();};
+  $("#qp").onclick=()=>{pg--;draw();$("#pane").scrollTo?.(0,0);window.scrollTo(0,0);};$("#qn").onclick=()=>{pg++;draw();window.scrollTo(0,0);};draw();};
 PAGES.links=async()=>{let L=[...(C.cfg.backlinks||[])];
   const draw=()=>{$("#pane").innerHTML=head("Backlinks","Links shown in the site footer.",`<button class="btn ghost" id="add">Add link</button><button class="btn primary" id="sv">Save</button>`)+`<section class="panel">${L.length?"":"<p class='mut'>No links yet. Add your first one.</p>"}`+L.map((b,i)=>`<div class="vault-row"><input aria-label="Anchor text ${i+1}" placeholder="Anchor text…" autocomplete="off" data-i="${i}" data-f="text" value="${esc(b.text)}"><input aria-label="URL ${i+1}" type="url" placeholder="https://…" autocomplete="off" data-i="${i}" data-f="url" value="${esc(b.url)}"><label class="check" style="margin:0"><input type="checkbox" data-i="${i}" data-f="nofollow" ${b.nofollow?"checked":""}><span>nofollow</span></label><button class="btn red" data-del="${i}" aria-label="Remove link ${i+1}">${ic("x")}</button></div>`).join("")+`</section>`;
     $$("#pane [data-f]").forEach(i=>i.oninput=i.onchange=()=>{DIRTY=true;L[i.dataset.i][i.dataset.f]=i.type==="checkbox"?i.checked:i.value;});
