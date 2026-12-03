@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telecom Act 2023 MCQ Arena — 2000+ Questions Game | StudyMadeEase</title>
+<meta name="description" content="Play 2000+ MCQs on the Telecommunications Act, 2023 (India) in game mode — Survival, Blitz, Section Sprint. Built from the bare Act text. Day pass ₹1/day.">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>{{CSS}}</style>
+<style id="customCss"></style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">📡 Telecom Act <b>2023</b> Arena</div>
+    <span class="sp"></span>
+    <span id="netPill" class="pill">online</span>
+    <span id="accessPill" class="pill">…</span>
+    <select id="lang" style="width:auto;margin:0" aria-label="Language"></select>
+  </div>
+  <nav id="nav">
+    <button data-tab="home" class="on" data-i="home">Home</button>
+    <button data-tab="play" data-i="play">Play</button>
+    <button data-tab="pass" data-i="pass">Day Pass</button>
+    <button data-tab="updates" data-i="updates">Updates</button>
+    <button data-tab="legal" data-i="legal">Legal &amp; Privacy</button>
+    <button data-tab="admin" id="adminTab" style="display:none" data-i="admin">Admin Studio</button>
+  </nav>
+</header>
+<div class="backbar" id="backbar"><button class="btn alt sm" onclick="history.back()">← <span data-i="back">Back</span></button></div>
+
+<main>
+<!-- HOME -->
+<section class="pane on" id="p-home">
+  <div class="card hero">
+    <h1 id="heroTitle">Master the Telecommunications Act, 2023 — 2000+ MCQs</h1>
+    <div id="heroSub">Survival • Blitz • Section Sprint • UPSC-style statements. Questions are generated only from the bare-Act text (India Code).</div>
+    <div class="row" style="margin-top:12px;max-width:520px">
+      <button class="btn gold" onclick="go('play')">▶ <span data-i="start">Start Playing</span></button>
+      <button class="btn alt" onclick="openPass()">₹ <span data-i="buy">Get Day Pass</span></button>
+    </div>
+  </div>
+  <div id="notice" class="card" style="display:none"></div>
+  <div class="grid">
+    <div class="card" id="loginCard">
+      <h3 data-i="login">Visitor login</h3>
+      <div id="loginForm">
+        <label data-i="name">Name</label><input id="lgName" autocomplete="name" maxlength="80">
+        <label data-i="phone">Mobile (10 digits)</label><input id="lgPhone" inputmode="numeric" maxlength="10" autocomplete="tel">
+        <label data-i="address">Address / City</label><input id="lgAddr" maxlength="300" autocomplete="street-address">
+        <label class="small"><input type="checkbox" id="lgConsent" style="width:auto"> <span data-i="consent">I consent to processing of my name, mobile and address for login, pass delivery and support, as per the Privacy Policy (DPDP Act, 2023). I can withdraw consent anytime.</span></label>
+        <div class="row"><button class="btn" onclick="visitorLogin()" data-i="loginBtn">Login</button><button class="btn alt" onclick="openAdminLogin()">Admin</button></div>
+      </div>
+      <div id="loggedIn" style="display:none">
+        <div>👤 <b id="whoName"></b> · <span id="whoPhone" class="mut"></span></div>
+        <div class="row" style="margin-top:10px"><button class="btn alt sm" onclick="logout()">Logout</button><button class="btn bad sm" onclick="eraseMe()">Delete my data</button><button class="btn alt sm" onclick="openAdminLogin()">Admin</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 data-i="access">Your access</h3>
+      <div id="accessBox" class="mut">…</div>
+      <div class="bar" style="margin:10px 0"><i id="trialBar" style="width:0"></i></div>
+      <button class="btn gold sm" onclick="openPass()" data-i="buy">Get Day Pass</button>
+    </div>
+    <div class="card">
+      <h3>🏆 <span data-i="stats">Your stats</span></h3>
+      <div id="myStats" class="mut"></div>
+      <div id="badges" style="margin-top:6px"></div>
+    </div>
+  </div>
+  <div class="card ad" id="adSlot" style="display:none"></div>
+  <div class="card" id="customBlock" style="display:none"></div>
+</section>
+
+<!-- PLAY -->
+<section class="pane" id="p-play">
+  <div id="modePick">
+    <div class="grid" id="modes"></div>
+    <div class="card"><h3>📚 Section Sprint</h3><div class="row"><select id="grpSel"></select><button class="btn" onclick="startMode('sprint')">Start</button></div>
+      <h3>🎯 Practice by type</h3><div class="row"><select id="typeSel"></select><button class="btn" onclick="startMode('type')">Start</button></div>
+      <p class="small mut">Bank: <b id="bankCount"></b> MCQs (all from the bare Act; Schedule penalty amounts are not asked because they are not in the source text used).</p></div>
+  </div>
+  <div id="game" style="display:none">
+    <div class="card">
+      <div class="hud"><span id="hMode"></span><span>⭐ <b id="hScore">0</b></span><span>🔥 <b id="hStreak">0</b></span><span id="hLives"></span><span id="hTime"></span><span id="hProg"></span></div>
+      <div class="bar" style="margin-top:8px"><i id="hBar"></i></div>
+      <div class="small mut" id="qMeta" style="margin-top:10px"></div>
+      <div class="q" id="qText"></div>
+      <div id="opts"></div>
+      <div id="exp" class="exp" style="display:none"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="nextBtn" style="display:none" onclick="nextQ()" data-i="next">Next</button>
+        <button class="btn alt" id="aiBtn" style="display:none" onclick="aiExplain()">🤖 AI Tutor</button>
+        <button class="btn alt" onclick="endGame()" data-i="quit">Quit</button>
+      </div>
+    </div>
+  </div>
+  <div id="result" class="card" style="display:none"></div>
+</section>
+
+<!-- PASS -->
+<section class="pane" id="p-pass">
+  <div class="card"><h2>₹ Day Pass</h2><p>₹<b class="price">1</b> = 1 day of full access. Pay ₹9 → 9 days. Auto-unlocks after payment (no typing needed). If auto-sync fails, use UTR / WhatsApp below.</p>
+  <button class="btn gold" onclick="openPass()">Open payment options</button></div>
+</section>
+
+<!-- UPDATES (CMS) -->
+<section class="pane" id="p-updates"><div class="card"><h2>📰 Updates &amp; Research</h2><div id="posts" class="mut">Loading…</div></div></section>
+
+<!-- LEGAL -->
+<section class="pane legal" id="p-legal"><div class="card" id="legalBody"></div></section>
+
+<!-- ADMIN -->
+<section class="pane" id="p-admin">
+  <div class="card">
+    <div class="row"><h2 style="flex:3">🛠️ Admin Studio</h2><span id="admMode" class="pill adm"></span></div>
+    <div class="tabs2" id="admTabs">
+      <button data-s="dash" class="on">Live Analytics</button><button data-s="vis">Visitors</button><button data-s="pay">Payments &amp; Auto-Sync</button><button data-s="site">Site Editor (HTML/CSS/JS)</button><button data-s="posts">Posts</button><button data-s="prov">Providers &amp; Custom Endpoints (MCP)</button><button data-s="ai">AI Studio</button><button data-s="test">Test tools</button>
+    </div>
+    <div class="sub on" id="s-dash"><div class="grid" id="kpis"></div><div id="daysTbl" class="small"></div><p class="small mut">Auto-refresh every 10 s. "Online" = sessions active in last 2 minutes.</p></div>
+    <div class="sub" id="s-vis"><div class="row"><button class="btn sm" onclick="loadVisitors()">Refresh</button><button class="btn alt sm" onclick="exportVisitors()">Export CSV</button></div><p class="small mut">Personal data — keep private. Collected only with consent (DPDP Act, 2023). Delete on request.</p><div id="visTbl"></div></div>
+    <div class="sub" id="s-pay">
+      <h3>Auto-sync settings</h3>
+      <label>Cashfree Payment Form URL (optional)</label><input id="stCfForm" placeholder="https://payments.cashfree.com/forms/...">
+      <label>UPI ID shown to visitors (optional)</label><input id="stUpi" placeholder="name@bank">
+      <label>WhatsApp group link (screenshot + UTR)</label><input id="stWa" placeholder="https://chat.whatsapp.com/...">
+      <label>Hermes payment-sync poll URL (GET ?phone= → {"paid":true,"days":N})</label><input id="stHermes" placeholder="https://your-endpoint.example/paid">
+      <label><input type="checkbox" id="stAuto" style="width:auto"> Auto-approve return URL params (?payment_status=SUCCESS / ?cf_status=paid / #paid) — ⚠ insecure: anyone can type these. Keep OFF in production.</label>
+      <button class="btn" onclick="saveSettings()">Save</button>
+      <h3>UTR claims</h3><button class="btn sm" onclick="loadClaims()">Refresh</button><div id="claimTbl"></div>
+      <h3>VIP codes</h3><div class="row"><input id="vipDays" type="number" min="1" value="1" placeholder="days"><input id="vipUses" type="number" min="1" value="1" placeholder="uses"><button class="btn" onclick="makeVip()">Create code</button></div><div id="vipOut" class="mut"></div>
+    </div>
+    <div class="sub" id="s-site">
+      <label>Hero headline</label><input id="stHero">
+      <div class="row"><div><label>Accent colour</label><input id="stAccent" type="color" value="#0ea5e9"></div><div><label>Trial hours</label><input id="stTrial" type="number" min="0"></div><div><label>Free questions (no pass)</label><input id="stFree" type="number" min="0"></div></div>
+      <label>Notice banner (HTML)</label><textarea id="stNotice"></textarea>
+      <label><input type="checkbox" id="stAds" style="width:auto"> Show banner ads live</label>
+      <label>Ad code (AdSense / AdMob-web / any HTML)</label><textarea id="stAdHtml"></textarea>
+      <label>Custom HTML block (Home page)</label><textarea id="stHtml"></textarea>
+      <label>Custom CSS</label><textarea id="stCss"></textarea>
+      <label>Custom JS (runs for all visitors — admin-trusted)</label><textarea id="stJs"></textarea>
+      <label>Grievance Officer name / email</label><div class="row"><input id="stGName"><input id="stGMail"></div>
+      <div class="row"><button class="btn" onclick="saveSettings()">Publish</button><button class="btn alt" onclick="livePreview()">Refresh preview</button></div>
+      <iframe class="prev" id="prev" sandbox="allow-scripts"></iframe>
+    </div>
+    <div class="sub" id="s-posts">
+      <input id="poId" type="hidden"><label>Title</label><input id="poTitle">
+      <div class="row"><div><label>Mode</label><select id="poMode"><option value="html">HTML</option><option value="markdown">Markdown</option><option value="code">Code snippet</option></select></div><div><label>Status</label><select id="poStatus"><option>draft</option><option>published</option></select></div></div>
+      <label>Image / YouTube URL</label><input id="poMedia"><label>Body</label><textarea id="poBody" style="min-height:160px"></textarea>
+      <div class="row"><button class="btn" onclick="savePost()">Save</button><button class="btn alt" onclick="newPost()">New</button></div>
+      <div id="poList"></div>
+    </div>
+    <div class="sub" id="s-prov">
+      <p class="small mut">API keys never go in the browser. Store them in Netlify → Environment variables and reference here as <code>${OMNIROUTER_API_KEY}</code>, <code>${GEMINI_API_KEY}</code>, <code>${CUSTOM_PROVIDER_API_KEY}</code>. Only https:// public endpoints; private/metadata IPs and redirects are blocked server-side.</p>
+      <div id="provList"></div>
+      <h3>Add / edit endpoint</h3>
+      <div class="row"><div><label>Name</label><input id="pvName"></div><div><label>Provider ID</label><input id="pvId"></div></div>
+      <label>Endpoint URL (base, e.g. https://api.omnirouter.ai/v1 or MCP URL)</label><input id="pvUrl">
+      <div class="row"><div><label>API mode</label><select id="pvMode"><option value="auto">Auto-detect</option><option value="chat">Chat Completions</option><option value="responses">Responses API</option><option value="anthropic">Anthropic Messages</option><option value="mcp">OmniRouter / MCP (HTTP)</option></select></div><div><label>Default model</label><input id="pvModel"></div></div>
+      <label>Secret variable reference</label><input id="pvSecret" placeholder="${OMNIROUTER_API_KEY}">
+      <label>Context (extra system prompt)</label><textarea id="pvCtx"></textarea>
+      <button class="btn" onclick="saveProvider()">Save endpoint</button>
+      <h3>Drop-in MCP config</h3><pre id="mcpJson"></pre><button class="btn alt sm" onclick="copyText(document.getElementById('mcpJson').textContent)">Copy</button>
+      <div id="provOut" class="exp" style="display:none"></div>
+    </div>
+    <div class="sub" id="s-ai">
+      <label>Task</label><select id="aiTask"><option value="free">Free prompt</option><option value="mcq">Draft 5 new MCQs (review before use)</option><option value="explain">Explain a section</option><option value="post">Draft an Updates post</option></select>
+      <label>Prompt</label><textarea id="aiPrompt" placeholder="e.g. section 20 interception safeguards"></textarea>
+      <button class="btn" onclick="aiRun()">Run with active provider</button>
+      <pre id="aiOut" class="mut"></pre>
+      <p class="small mut">Short Google AI Studio prompt (copy): <code id="gaiPrompt">Using only the bare text of India's Telecommunications Act, 2023, write 10 MCQs with 4 options, the correct answer and the section number. Do not invent facts.</code> <button class="btn alt sm" onclick="copyText(document.getElementById('gaiPrompt').textContent)">Copy</button></p>
+    </div>
+    <div class="sub" id="s-test">
+      <div class="row"><button class="btn" onclick="simulateHermes()">Simulate Hermes webhook push (1 day, this device)</button><button class="btn alt" onclick="toggleVipSim()">Toggle VIP simulation</button><button class="btn alt" onclick="resetTrial()">Reset my trial</button></div>
+      <p class="small mut">Simulations only change this browser. Real unlocks come from Cashfree verify / webhook / approved UTR / VIP code / Hermes push.</p>
+      <div id="health" class="mut small"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- PASS MODAL -->
+<div class="modal" id="mPass"><div class="card">
+  <h3>₹ Day Pass — ₹<span class="price">1</span>/day</h3>
+  <div id="payStatus" class="exp">Login with your mobile on Home first.</div>
+  <label>Days</label><div class="row"><input id="pDays" type="number" min="1" max="365" value="1"><b style="flex:0 0 auto">= ₹<span id="pAmt">1</span></b></div>
+  <button class="btn gold" style="width:100%" onclick="payCashfree()">Pay via Cashfree (auto-verify)</button>
+  <div id="cfFormRow" style="display:none;margin-top:8px"><a class="btn alt" style="display:block;text-align:center;text-decoration:none" id="cfFormLink" target="_blank" rel="noopener">Pay via Cashfree Payment Form ↗</a></div>
+  <div id="upiRow" class="small mut" style="margin-top:8px;display:none">UPI: <b id="upiId"></b></div>
+  <details style="margin-top:12px"><summary>Auto-sync not working? Manual UTR / WhatsApp</summary>
+    <label>UTR / Reference ID</label><input id="pUtr" maxlength="22">
+    <label>Amount paid (₹)</label><input id="pPaid" type="number" min="1">
+    <div class="row"><button class="btn" onclick="submitUtr()">Submit UTR</button><a class="btn alt" id="waLink" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Send screenshot on WhatsApp</a></div>
+  </details>
+  <details><summary>Have a VIP code?</summary><div class="row"><input id="pVip" maxlength="16"><button class="btn" onclick="redeemVip()">Redeem</button></div></details>
+  <div class="mfoot"><button class="btn alt" onclick="closeM('mPass')">← Back</button><button class="btn alt sm" onclick="syncNow(true)">Check payment now</button></div>
+</div></div>
+
+<!-- ADMIN LOGIN MODAL -->
+<div class="modal" id="mAdmin"><div class="card">
+  <h3>Admin login</h3>
+  <label>Username</label><input id="aUser" autocomplete="username"><label>Password</label><input id="aPass" type="password" autocomplete="current-password">
+  <div id="aMsg" class="small bad"></div>
+  <div class="mfoot"><button class="btn alt" onclick="closeM('mAdmin')">← Back</button><button class="btn" onclick="adminLogin()">Login</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<script>{{BANK}}</script>
+<script>{{ADMINHASH}}</script>
+<script>{{APPJS}}</script>
+</body>
+</html>
