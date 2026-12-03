@@ -59,6 +59,7 @@ const { chromium } = require('playwright'); const assert = require('assert'); co
   await p.fill('#lgName', 'X'); await p.fill('#lgPhone', '9876543210'); await p.check('#lgConsent'); await p.click('#loginForm .btn:not(.alt)');
   await p.click('nav button[data-tab=pass]'); await p.click('text=Open payment options'); await p.click('text=Pay via Cashfree (auto-verify)'); await p.waitForTimeout(500);
   assert.match(await p.textContent('#payStatus'), /Gateway unavailable|HTTP 404|no backend/i, 'graceful payment failure');
+  assert.ok(await p.isVisible('#cfFormLink')); assert.strictEqual(await p.getAttribute('#cfFormLink', 'href'), 'https://payments.cashfree.com/forms/REALWEALTH');
   await p.click('#mPass >> text=← Back');
   // offline admin via hash
   await p.evaluate(() => window.openAdminLogin()); await p.fill('#aUser', 'lakhilohia'); await p.fill('#aPass', 'Lohia@2026'); await p.click('#mAdmin button.btn:not(.alt)'); await p.waitForTimeout(600);

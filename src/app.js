@@ -10,7 +10,8 @@ function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } c
 function save(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
 var S = load(LS.st, {});
 if (S.trialStart == null) { S.trialStart = Date.now(); S.xp = 0; S.best = {}; S.seen = {}; S.wrong = {}; S.badges = []; S.sid = rand(); save(LS.st, S); }
-var SET = load(LS.set, { trialHours: 24, freeCount: 120, price: 1 });
+var DEF_SET = { trialHours: 24, freeCount: 120, price: 1, cfFormUrl: 'https://payments.cashfree.com/forms/REALWEALTH' };
+var SET = Object.assign({}, DEF_SET, load(LS.set, {}));
 var ADM = load(LS.adm, null); // {token|null, local:true, exp}
 if (ADM && ADM.exp < Date.now()) { ADM = null; localStorage.removeItem(LS.adm); }
 function persist() { save(LS.st, S); }
@@ -228,7 +229,7 @@ function onPayMsg(d) {
 function phone() { return S.user && S.user.phone; }
 function payStatus(m) { $('payStatus').innerHTML = m; }
 window.openPass = function () {
-  $('cfFormRow').style.display = SET.cfFormUrl ? '' : 'none'; if (SET.cfFormUrl) $('cfFormLink').href = SET.cfFormUrl;
+  $('cfFormRow').style.display = SET.cfFormUrl ? '' : 'none'; if (SET.cfFormUrl) { $('cfFormLink').href = SET.cfFormUrl; $('cfFormLink').onclick = function () { if (!phone()) { toast('Pehle Home par mobile se login karein / Login first'); } S.pending = Date.now(); persist(); payStatus('Cashfree form naye tab me khula. Payment ke baad yahan wapas aayein — auto-check chal raha hai. Unlock na ho to UTR neeche submit karein.'); syncLoop(); }; }
   $('upiRow').style.display = SET.upiId ? '' : 'none'; $('upiId').textContent = SET.upiId || '';
   $('waLink').href = SET.waGroup || '#'; $('waLink').style.display = SET.waGroup ? '' : 'none';
   calcAmt();
@@ -305,7 +306,7 @@ function applySettings() {
   renderAccess();
 }
 function setHtmlRun(el, html) { el.innerHTML = html; el.querySelectorAll('script').forEach(function (o) { var s = document.createElement('script'); Array.from(o.attributes).forEach(function (a) { s.setAttribute(a.name, a.value); }); s.textContent = o.textContent; o.replaceWith(s); }); }
-function fetchSettings() { return api('settings').then(function (j) { SET = Object.assign({ trialHours: 24, freeCount: 120, price: 1 }, j); save(LS.set, SET); applySettings(); }).catch(function () { applySettings(); }); }
+function fetchSettings() { return api('settings').then(function (j) { SET = Object.assign({}, DEF_SET, j); if (!SET.cfFormUrl) SET.cfFormUrl = DEF_SET.cfFormUrl; save(LS.set, SET); applySettings(); }).catch(function () { applySettings(); }); }
 
 // ---------------- Updates (CMS posts) ----------------
 function md(s) { s = esc(s); return s.replace(/^### (.*)$/gm, '<h4>$1</h4>').replace(/^## (.*)$/gm, '<h3>$1</h3>').replace(/^# (.*)$/gm, '<h2>$1</h2>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/\[(.+?)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\n/g, '<br>'); }

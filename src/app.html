@@ -123,7 +123,7 @@
     <div class="sub" id="s-vis"><div class="row"><button class="btn sm" onclick="loadVisitors()">Refresh</button><button class="btn alt sm" onclick="exportVisitors()">Export CSV</button></div><p class="small mut">Personal data — keep private. Collected only with consent (DPDP Act, 2023). Delete on request.</p><div id="visTbl"></div></div>
     <div class="sub" id="s-pay">
       <h3>Auto-sync settings</h3>
-      <label>Cashfree Payment Form URL (optional)</label><input id="stCfForm" placeholder="https://payments.cashfree.com/forms/...">
+      <label>Cashfree Payment Form URL (optional)</label><input id="stCfForm" placeholder="https://payments.cashfree.com/forms/REALWEALTH">
       <label>UPI ID shown to visitors (optional)</label><input id="stUpi" placeholder="name@bank">
       <label>WhatsApp group link (screenshot + UTR)</label><input id="stWa" placeholder="https://chat.whatsapp.com/...">
       <label>Hermes payment-sync poll URL (GET ?phone= → {"paid":true,"days":N})</label><input id="stHermes" placeholder="https://your-endpoint.example/paid">
@@ -187,7 +187,7 @@
   <div id="payStatus" class="exp">Login with your mobile on Home first.</div>
   <label>Days</label><div class="row"><input id="pDays" type="number" min="1" max="365" value="1"><b style="flex:0 0 auto">= ₹<span id="pAmt">1</span></b></div>
   <button class="btn gold" style="width:100%" onclick="payCashfree()">Pay via Cashfree (auto-verify)</button>
-  <div id="cfFormRow" style="display:none;margin-top:8px"><a class="btn alt" style="display:block;text-align:center;text-decoration:none" id="cfFormLink" target="_blank" rel="noopener">Pay via Cashfree Payment Form ↗</a></div>
+  <div id="cfFormRow" style="display:none;margin-top:8px"><a class="btn alt" style="display:block;text-align:center;text-decoration:none" id="cfFormLink" href="https://payments.cashfree.com/forms/REALWEALTH" target="_blank" rel="noopener">Pay via Cashfree Payment Form (REALWEALTH) ↗</a></div>
   <div id="upiRow" class="small mut" style="margin-top:8px;display:none">UPI: <b id="upiId"></b></div>
   <details style="margin-top:12px"><summary>Auto-sync not working? Manual UTR / WhatsApp</summary>
     <label>UTR / Reference ID</label><input id="pUtr" maxlength="22">
