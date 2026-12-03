@@ -1,4 +1,4 @@
-const V="raillaw-v5";
+const V="raillaw-v6";
 const ASSETS=["./","index.html","css/style.css","js/config.js","js/questions.js","js/app.js","js/admin.js","manifest.json","icon.svg","admin.html","css/admin.css"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(ASSETS)));self.skipWaiting();});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))));self.clients.claim();});

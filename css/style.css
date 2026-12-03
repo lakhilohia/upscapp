@@ -274,7 +274,7 @@ canvas#fx{position:fixed;inset:0;z-index:99;pointer-events:none}
 
 /* Footer, ads */
 footer{padding:28px 16px 36px;color:var(--mut);font-size:13px;text-align:center}
-footer a{color:var(--mut)}.admin-link{color:var(--dim)}
+footer a{color:var(--mut)}.admin-link{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;margin-top:8px;border:1px solid var(--line,#334155);border-radius:999px;color:var(--tx,#E2E8F0);font-weight:600;text-decoration:none}.admin-link:hover{border-color:var(--cy-t,#06B6D4);color:var(--cy-t,#06B6D4)}.admin-link .ic{width:16px;height:16px}
 .ad-slot{margin:14px 0;text-align:center;overflow:hidden}.ad-slot:empty{margin:0}
 #backlinks:empty{display:none}
 
