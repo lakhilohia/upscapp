@@ -5,27 +5,31 @@ const { chromium } = require('playwright'); const assert = require('assert'); co
   // ---- A: with backend ----
   let ctx = await b.newContext(); let p = await ctx.newPage(); p.on('pageerror', e => errs.push('A ' + e.message));
   await p.goto('http://localhost:8891/'); await p.waitForTimeout(500);
-  assert.match(await p.textContent('#accessPill'), /Trial/);
+  assert.strictEqual(await p.textContent('#accessPill'), 'FREE 10/10', 'no free trial, 10 free questions');
   assert.strictEqual(await p.textContent('#bankCount'), String(require('../src/bank.js').count));
   // login needs consent
   await p.fill('#lgName', 'Test User'); await p.fill('#lgPhone', '9876543210'); await p.fill('#lgAddr', 'Nagaon');
   await p.click('text=Login'); assert.ok(await p.isVisible('#loginForm'), 'blocked without consent');
   await p.check('#lgConsent'); await p.click('#loginForm .btn:not(.alt)'); await p.waitForTimeout(300); assert.ok(await p.isVisible('#loggedIn'));
-  // play survival during trial
-  await p.click('nav button[data-tab=play]'); await p.click('text=❤️ Survival'); await p.waitForSelector('#qText');
-  for (let i = 0; i < 4; i++) { await p.click('#opts .opt >> nth=0'); if (!(await p.isVisible('#nextBtn'))) break; await p.click('#nextBtn'); }
-  assert.ok(Number(await p.textContent('#hScore')) >= 0);
-  // bilingual default: English + Hinglish shown together
-  if (await p.isVisible('#game')) { assert.ok(await p.isVisible('#qText .hq'), 'Hinglish line shown'); await p.screenshot({ path: process.env.SHOT_DIR + '/bilingual.png' }); }
+  // paid-only mode is locked for unpaid visitor
+  await p.click('nav button[data-tab=play]'); await p.click('text=❤️ Survival'); await p.waitForTimeout(300);
+  assert.ok(await p.isVisible('#mPass'), 'Survival locked without payment'); await p.click("#mPass >> text=← Back");
+  // Quick 10 = the 10 free questions
+  await p.click('text=⚡ Quick 10'); await p.waitForSelector('#qText');
+  assert.ok(await p.isVisible('#qText .hq'), 'Hinglish line shown'); await p.screenshot({ path: process.env.SHOT_DIR + '/bilingual.png' });
   assert.strictEqual(await p.inputValue('#lang'), 'hng');
-  if (await p.isVisible('#game')) await p.click('#game >> text=Quit');
+  for (let i = 0; i < 10; i++) { await p.click('#opts .opt >> nth=0'); if (i < 9) await p.click('#nextBtn'); }
+  assert.strictEqual(await p.textContent('#accessPill'), 'FREE 0/10');
+  await p.click('#nextBtn'); await p.waitForTimeout(300); assert.ok(await p.isVisible('#mPass'), 'locked after 10 free');
+  await p.click("#mPass >> text=← Back");
   // back button stays in app
   await p.goBack(); await p.waitForTimeout(200); assert.ok(p.url().startsWith('http://localhost:8891'));
-  // expire trial -> locked
-  await p.evaluate(() => { const s = JSON.parse(localStorage.ta_state); s.trialStart = 0; localStorage.ta_state = JSON.stringify(s); }); await p.reload(); await p.waitForTimeout(400);
-  assert.strictEqual(await p.textContent('#accessPill'), 'FREE');
-  await p.click('nav button[data-tab=play]'); await p.click('text=❤️ Survival'); await p.waitForTimeout(300);
+  // reload: still locked, Quick 10 also locked now; fake vipSim (non-admin) gives nothing
+  await p.evaluate(() => { const s = JSON.parse(localStorage.ta_state); s.vipSim = true; localStorage.ta_state = JSON.stringify(s); }); await p.reload(); await p.waitForTimeout(400);
+  assert.strictEqual(await p.textContent('#accessPill'), 'FREE 0/10', 'vipSim ignored for non-admin');
+  await p.click('nav button[data-tab=play]'); await p.click('text=⚡ Quick 10'); await p.waitForTimeout(300);
   assert.ok(await p.isVisible('#mPass'), 'pass modal opens when locked');
+  // another device with same phone cannot sync someone else's pass (checked in api-test)
   // UTR fallback -> admin approves -> auto-sync unlock
   await p.click('#mPass summary >> nth=0'); await p.fill('#pUtr', '411122223333'); await p.fill('#pPaid', '3'); await p.click('text=Submit UTR'); await p.waitForTimeout(400);
   assert.match(await p.textContent('#payStatus'), /Submitted/);

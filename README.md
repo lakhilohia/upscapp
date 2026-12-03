@@ -5,7 +5,8 @@
 ## What's inside
 - `public/index.html` — single self-contained file (CSS, JS, question bank inlined; no CDN). Offline PWA via `public/sw.js`.
 - Game modes: Quick 10, Survival (3 lives), Blitz 60s, UPSC statements, Section Sprint, Practice by type, Review mistakes, Daily 20. XP, streaks, badges.
-- Access: 24h free trial → free set only → Day Pass **₹1 = 1 day** (₹9 = 9 days). Admin bypasses all locks.
+- Access: **no free trial**. Each device gets **10 free questions** (Quick 10), then only a paid Day Pass **₹1 = 1 day** (₹9 = 9 days) unlocks. Admin bypasses all locks.
+- A pass unlocks only after verified payment (Cashfree verify/webhook, admin-approved UTR, VIP code, Hermes push) and is bound to the device that paid: typing someone else's mobile number does not unlock. Free-question count is kept in the browser, so it is a soft limit (clearing site data resets it).
 - Payment auto-sync: Cashfree order verify on return, signed webhook, phone-based polling (5 s while paying), cross-tab sync, Hermes push endpoint, optional Hermes poll URL, optional (insecure, default OFF) return-URL auto-approve.
 - Fallback: UTR submit + WhatsApp screenshot link → admin approves → user unlocks automatically. VIP codes.
 - Admin Studio: live analytics (online now, views, logins, revenue), visitors (name/phone/address, CSV, delete), payments, Blogger-style site editor (HTML/CSS/JS, live preview, publish), posts CMS, ads toggle + ad code, Providers & Custom Endpoints (OpenAI-compatible / Responses / Anthropic / MCP — test, discover models/tools, run MCP tool), AI Studio, test tools.

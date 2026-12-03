@@ -64,8 +64,13 @@ function ip(ev) { return (ev.headers['x-nf-client-connection-ip'] || ev.headers[
 const RL = globalThis.__TA_RL || (globalThis.__TA_RL = {});
 function limited(key, max, winMs) { const now = Date.now(); const e = RL[key] = (RL[key] || []).filter(t => now - t < winMs); if (e.length >= max) return true; e.push(now); return false; }
 
-async function grantPass(phone, days, source, ref) {
+const isDk = k => /^[a-f0-9]{20,64}$/.test(String(k || ''));
+// A pass is bound to the device that paid (dk = random device key kept in that browser).
+// Passes from Hermes push have no device yet: the first device that syncs with that mobile gets bound.
+async function grantPass(phone, days, source, ref, dk) {
   const cur = (await db.get('passes', phone)) || { phone, until: 0, history: [] };
+  cur.devices = cur.devices || [];
+  if (isDk(dk) && cur.devices.indexOf(dk) < 0) cur.devices.push(dk);
   const base = Math.max(Date.now(), cur.until || 0);
   cur.until = base + days * 86400e3;
   cur.history = (cur.history || []).concat([{ days, source, ref, at: Date.now() }]).slice(-50);
@@ -148,9 +153,10 @@ async function mcpCall(p, method, params) {
 
 // ---------------- Cashfree ----------------
 function cfHeaders() { return { 'x-client-id': ENV.CASHFREE_APP_ID || '', 'x-client-secret': ENV.CASHFREE_SECRET_KEY || '', 'x-api-version': '2023-08-01', 'content-type': 'application/json' }; }
-async function cfVerifyOrder(orderId) {
+async function cfVerifyOrder(orderId, dk) {
   const ord = await db.get('orders', orderId);
   if (!ord) return { ok: false, error: 'Unknown order' };
+  if (ord.dk && dk !== ord.dk) return { ok: true, paid: false, status: 'OTHER_DEVICE' };
   if (ord.status === 'PAID' && ord.grant) return { ok: true, paid: true, until: ord.grant.until, token: ord.grant.token, days: ord.days };
   const r = await fetch(`${CF_BASE}/orders/${encodeURIComponent(orderId)}`, { headers: cfHeaders() });
   const j = await r.json();
@@ -160,13 +166,13 @@ async function cfVerifyOrder(orderId) {
 async function markPaid(ord, source) {
   if (ord.status === 'PAID' && ord.grant) return { ok: true, paid: true, until: ord.grant.until, token: ord.grant.token, days: ord.days }; // idempotent
   ord.status = 'PAID'; ord.paidAt = Date.now();
-  ord.grant = await grantPass(ord.phone, ord.days, source, ord.id);
+  ord.grant = await grantPass(ord.phone, ord.days, source, ord.id, ord.dk);
   await db.put('orders', ord.id, ord);
   const st = (await db.get('stats', 'all')) || {}; st.paid = (st.paid || 0) + 1; st.revenue = (st.revenue || 0) + ord.amount; await db.put('stats', 'all', st);
   return { ok: true, paid: true, until: ord.grant.until, token: ord.grant.token, days: ord.days };
 }
 
-const PUBLIC_SETTINGS = ['heroTitle', 'accent', 'adsOn', 'adHtml', 'waGroup', 'cfFormUrl', 'customHtml', 'customCss', 'customJs', 'trialHours', 'freeCount', 'upiId', 'grievanceEmail', 'grievanceName', 'autoApproveReturn', 'hermesPollUrl', 'notice'];
+const PUBLIC_SETTINGS = ['heroTitle', 'accent', 'adsOn', 'adHtml', 'waGroup', 'cfFormUrl', 'customHtml', 'customCss', 'customJs', 'freeCount', 'upiId', 'grievanceEmail', 'grievanceName', 'notice'];
 
 // ---------------- handler ----------------
 exports.handler = async (ev) => {
@@ -253,29 +259,36 @@ exports.handler = async (ev) => {
     if (path === 'pay/create' && method === 'POST') {
       if (!ENV.CASHFREE_APP_ID || !ENV.CASHFREE_SECRET_KEY) return res(503, { error: 'Payment gateway not configured — use UTR/WhatsApp fallback' });
       if (!isPhone(body.phone)) return res(400, { error: 'Valid 10-digit mobile required' });
+      if (!isDk(body.dk)) return res(400, { error: 'Device key missing — reload the page' });
       const days = Math.min(MAX_DAYS, Math.max(1, parseInt(body.days, 10) || 1));
       const amount = days * PRICE; const id = 'TA' + Date.now().toString(36) + rid(6);
       const site = (ENV.SITE_URL || ENV.URL || '').replace(/\/$/, '');
       const r = await fetch(CF_BASE + '/orders', { method: 'POST', headers: cfHeaders(), body: JSON.stringify({ order_id: id, order_amount: amount, order_currency: 'INR', customer_details: { customer_id: 'u' + body.phone, customer_phone: body.phone, customer_email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email || '') ? body.email : undefined }, order_meta: { return_url: site + '/?order_id={order_id}', notify_url: site + '/api/webhook/cashfree' }, order_note: days + ' day pass' }) });
       const j = await r.json();
       if (!r.ok || !j.payment_session_id) return res(502, { error: 'Cashfree: ' + clean(j.message || JSON.stringify(j), 200) });
-      await db.put('orders', id, { id, phone: body.phone, days, amount, status: 'CREATED', at: Date.now() });
+      await db.put('orders', id, { id, phone: body.phone, dk: body.dk, days, amount, status: 'CREATED', at: Date.now() });
       return res(200, { order_id: id, payment_session_id: j.payment_session_id, mode: ENV.CASHFREE_ENV === 'production' ? 'production' : 'sandbox', amount, days });
     }
     if (path === 'pay/verify' && method === 'GET') {
       if (limited('pv:' + ip(ev), 60, 60e3)) return res(429, { error: 'slow down' });
-      return res(200, await cfVerifyOrder(clean(q.order_id, 64)));
+      return res(200, await cfVerifyOrder(clean(q.order_id, 64), q.dk));
     }
     // ---- auto-sync: anything that has unlocked this phone (webhook, admin approval, Hermes push) ----
     if (path === 'pay/sync' && method === 'GET') {
       if (!isPhone(q.phone)) return res(400, { error: 'phone' });
+      if (!isDk(q.dk)) return res(400, { error: 'device key' });
       if (limited('ps:' + ip(ev), 60, 60e3)) return res(429, { error: 'slow down' });
       const p = await db.get('passes', q.phone);
-      if (p && p.until > Date.now()) return res(200, { paid: true, until: p.until, token: sign({ role: 'vip', phone: q.phone, exp: p.until }) });
+      if (p && p.until > Date.now()) {
+        p.devices = p.devices || [];
+        if (!p.devices.length) { p.devices.push(q.dk); await db.put('passes', q.phone, p); } // first claim of an unbound (Hermes) pass
+        if (p.devices.indexOf(q.dk) < 0) return res(200, { paid: false, otherDevice: true, message: 'This pass belongs to the device that paid.' });
+        return res(200, { paid: true, until: p.until, token: sign({ role: 'vip', phone: q.phone, exp: p.until }) });
+      }
       // also re-check any CREATED Cashfree orders for this phone (covers missed webhooks)
       if (ENV.CASHFREE_APP_ID) {
-        const mine = (await db.list('orders', 2000)).filter(o => o.phone === q.phone && o.status === 'CREATED' && Date.now() - o.at < 6 * 3600e3).slice(-3);
-        for (const o of mine) { const v = await cfVerifyOrder(o.id); if (v.paid) return res(200, v); }
+        const mine = (await db.list('orders', 2000)).filter(o => o.phone === q.phone && o.dk === q.dk && o.status === 'CREATED' && Date.now() - o.at < 6 * 3600e3).slice(-3);
+        for (const o of mine) { const v = await cfVerifyOrder(o.id, q.dk); if (v.paid) return res(200, v); }
       }
       return res(200, { paid: false });
     }
@@ -310,7 +323,7 @@ exports.handler = async (ev) => {
       if (limited('cl:' + ip(ev), 10, 3600e3)) return res(429, { error: 'Too many claims' });
       if (await db.get('claims', utr)) return res(409, { error: 'This UTR was already submitted' });
       const amount = Math.max(0, Number(body.amount) || 0);
-      await db.put('claims', utr, { utr, phone: body.phone, name: clean(body.name, 80), amount, days: Math.floor(amount / PRICE), status: 'PENDING', at: Date.now() });
+      await db.put('claims', utr, { utr, phone: body.phone, dk: isDk(body.dk) ? body.dk : '', name: clean(body.name, 80), amount, days: Math.floor(amount / PRICE), status: 'PENDING', at: Date.now() });
       return res(200, { ok: true, message: 'Submitted. Your pass unlocks automatically once admin verifies (this page keeps checking).' });
     }
     if (path === 'claims' && method === 'GET') { if (!admin) return res(401, { error: 'Admin only' }); return res(200, (await db.list('claims', 2000)).sort((a, b) => b.at - a.at)); }
@@ -318,7 +331,7 @@ exports.handler = async (ev) => {
       if (!admin) return res(401, { error: 'Admin only' });
       const c = await db.get('claims', clean(body.utr, 30)); if (!c) return res(404, { error: 'not found' });
       if (c.status !== 'PENDING') return res(200, { ok: true, claim: c });
-      if (body.approve) { const days = Math.min(MAX_DAYS, Math.max(1, parseInt(body.days, 10) || c.days || 1)); c.grant = await grantPass(c.phone, days, 'utr', c.utr); c.days = days; c.status = 'APPROVED'; }
+      if (body.approve) { const days = Math.min(MAX_DAYS, Math.max(1, parseInt(body.days, 10) || c.days || 1)); c.grant = await grantPass(c.phone, days, 'utr', c.utr, c.dk); c.days = days; c.status = 'APPROVED'; }
       else c.status = 'REJECTED';
       c.decidedAt = Date.now(); await db.put('claims', c.utr, c); return res(200, { ok: true, claim: c });
     }
@@ -332,11 +345,12 @@ exports.handler = async (ev) => {
     if (path === 'vip/redeem' && method === 'POST') {
       if (limited('vr:' + ip(ev), 10, 3600e3)) return res(429, { error: 'Too many tries' });
       if (!isPhone(body.phone)) return res(400, { error: 'Valid mobile required' });
+      if (!isDk(body.dk)) return res(400, { error: 'Device key missing — reload the page' });
       const v = await db.get('vip', String(body.code || '').toUpperCase().trim());
       if (!v || v.used.length >= v.uses) return res(400, { error: 'Invalid or used code' });
       if (v.used.indexOf(body.phone) >= 0) return res(400, { error: 'Already redeemed on this number' });
       v.used.push(body.phone); await db.put('vip', v.code, v);
-      return res(200, Object.assign({ ok: true, days: v.days }, await grantPass(body.phone, v.days, 'vip', v.code)));
+      return res(200, Object.assign({ ok: true, days: v.days }, await grantPass(body.phone, v.days, 'vip', v.code, body.dk)));
     }
 
     // ---- Providers & custom endpoints (admin) ----

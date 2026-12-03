@@ -29,12 +29,16 @@ const call = (method, path, body, headers, q) => handler({ httpMethod: method, p
   await call('POST', 'posts', { title: 'D', body: 'x', status: 'draft' }, A); await call('POST', 'posts', { title: 'P', body: '**y**', mode: 'markdown', status: 'published' }, A);
   r = await call('GET', 'posts'); assert.deepStrictEqual(r.j.map(p => p.title), ['P']);
   // Cashfree: amount from server (days * price), client amount ignored
-  r = await call('POST', 'pay/create', { phone: '9876543210', days: 9, amount: 0.01 }); assert.strictEqual(r.code, 200); assert.strictEqual(r.j.amount, 9); const oid = r.j.order_id;
-  r = await call('GET', 'pay/verify', null, {}, { order_id: oid }); assert.strictEqual(r.j.paid, false);
-  cfOrder = { order_status: 'PAID', order_amount: 1 }; r = await call('GET', 'pay/verify', null, {}, { order_id: oid }); assert.strictEqual(r.j.paid, false, 'amount tamper rejected');
-  cfOrder = { order_status: 'PAID', order_amount: 9 }; r = await call('GET', 'pay/verify', null, {}, { order_id: oid }); assert.strictEqual(r.j.paid, true); assert.ok(r.j.until - Date.now() > 8.9 * 86400e3, '9 days granted');
-  r = await call('GET', 'pay/verify', null, {}, { order_id: oid }); assert.strictEqual(r.j.paid, true, 'idempotent');
-  r = await call('GET', 'pay/sync', null, {}, { phone: '9876543210' }); assert.strictEqual(r.j.paid, true, 'auto-sync by phone');
+  r = await call('POST', 'pay/create', { phone: '9876543210', days: 9, amount: 0.01, dk: 'a1b2c3d4e5f6a7b8c9d0e1f2' }); assert.strictEqual(r.code, 200); assert.strictEqual(r.j.amount, 9); const oid = r.j.order_id;
+  r = await call('GET', 'pay/verify', null, {}, { order_id: oid, dk: 'a1b2c3d4e5f6a7b8c9d0e1f2' }); assert.strictEqual(r.j.paid, false);
+  cfOrder = { order_status: 'PAID', order_amount: 1 }; r = await call('GET', 'pay/verify', null, {}, { order_id: oid, dk: 'a1b2c3d4e5f6a7b8c9d0e1f2' }); assert.strictEqual(r.j.paid, false, 'amount tamper rejected');
+  cfOrder = { order_status: 'PAID', order_amount: 9 }; r = await call('GET', 'pay/verify', null, {}, { order_id: oid, dk: 'a1b2c3d4e5f6a7b8c9d0e1f2' }); assert.strictEqual(r.j.paid, true); assert.ok(r.j.until - Date.now() > 8.9 * 86400e3, '9 days granted');
+  r = await call('GET', 'pay/verify', null, {}, { order_id: oid, dk: 'a1b2c3d4e5f6a7b8c9d0e1f2' }); assert.strictEqual(r.j.paid, true, 'idempotent');
+  r = await call('GET', 'pay/sync', null, {}, { phone: '9876543210', dk: 'a1b2c3d4e5f6a7b8c9d0e1f2' }); assert.strictEqual(r.j.paid, true, 'auto-sync on paying device');
+  r = await call('GET', 'pay/sync', null, {}, { phone: '9876543210', dk: 'ffffffffffffffffffffffff' }); assert.strictEqual(r.j.paid, false, 'other device with same phone gets nothing'); assert.ok(!r.j.token);
+  r = await call('GET', 'pay/sync', null, {}, { phone: '9876543210' }); assert.strictEqual(r.code, 400, 'device key required');
+  r = await call('GET', 'pay/verify', null, {}, { order_id: oid, dk: 'ffffffffffffffffffffffff' }); assert.strictEqual(r.j.paid, false, 'verify from other device gives no token');
+  r = await call('GET', 'settings'); assert.ok(!('trialHours' in (r.j.settings || r.j)) && !('autoApproveReturn' in (r.j.settings || r.j)), 'no trial settings exposed');
   // webhook signature
   const body = JSON.stringify({ data: { order: { order_id: 'nope', order_amount: 1 }, payment: { payment_status: 'SUCCESS' } } });
   r = await call('POST', 'webhook/cashfree', body, { 'x-webhook-timestamp': '1', 'x-webhook-signature': 'bad' }); assert.strictEqual(r.code, 401, 'bad webhook sig');
@@ -45,16 +49,17 @@ const call = (method, path, body, headers, q) => handler({ httpMethod: method, p
   r = await call('POST', 'hermes/push', { phone: '9000000001', amount: 3, ref: 'R1' }, { 'x-hermes-secret': 'hs' }); assert.strictEqual(r.code, 200); assert.ok(r.j.until - Date.now() > 2.9 * 86400e3);
   r = await call('POST', 'hermes/push', { phone: '9000000001', amount: 3, ref: 'R1' }, { 'x-hermes-secret': 'hs' }); assert.strictEqual(r.j.duplicate, true, 'dedupe ref');
   // UTR claim -> approve -> sync unlock
-  r = await call('POST', 'claim', { phone: '9111111111', utr: '123456789012', amount: 2 }); assert.strictEqual(r.code, 200);
-  r = await call('POST', 'claim', { phone: '9111111111', utr: '123456789012', amount: 2 }); assert.strictEqual(r.code, 409, 'dup UTR');
-  r = await call('GET', 'pay/sync', null, {}, { phone: '9111111111' }); assert.strictEqual(r.j.paid, false);
+  r = await call('POST', 'claim', { phone: '9111111111', utr: '123456789012', amount: 2, dk: 'a1b2c3d4e5f6a7b8c9d0e1f2' }); assert.strictEqual(r.code, 200);
+  r = await call('POST', 'claim', { phone: '9111111111', utr: '123456789012', amount: 2, dk: 'a1b2c3d4e5f6a7b8c9d0e1f2' }); assert.strictEqual(r.code, 409, 'dup UTR');
+  r = await call('GET', 'pay/sync', null, {}, { phone: '9111111111', dk: 'a1b2c3d4e5f6a7b8c9d0e1f2' }); assert.strictEqual(r.j.paid, false);
   r = await call('POST', 'claim/decide', { utr: '123456789012', approve: true, days: 2 }); assert.strictEqual(r.code, 401);
   r = await call('POST', 'claim/decide', { utr: '123456789012', approve: true, days: 2 }, A); assert.strictEqual(r.j.claim.status, 'APPROVED');
-  r = await call('GET', 'pay/sync', null, {}, { phone: '9111111111' }); assert.strictEqual(r.j.paid, true, 'approved claim auto-syncs');
+  r = await call('GET', 'pay/sync', null, {}, { phone: '9111111111', dk: 'a1b2c3d4e5f6a7b8c9d0e1f2' }); assert.strictEqual(r.j.paid, true, 'approved claim auto-syncs');
+  r = await call('GET', 'pay/sync', null, {}, { phone: '9111111111', dk: 'ffffffffffffffffffffffff' }); assert.strictEqual(r.j.paid, false, 'UTR pass bound to claiming device');
   // VIP
   r = await call('POST', 'vip/create', { days: 5, uses: 1 }, A); const code = r.j.code;
-  r = await call('POST', 'vip/redeem', { phone: '9222222222', code }); assert.strictEqual(r.code, 200);
-  r = await call('POST', 'vip/redeem', { phone: '9333333333', code }); assert.strictEqual(r.code, 400, 'single use');
+  r = await call('POST', 'vip/redeem', { phone: '9222222222', code, dk: 'a1b2c3d4e5f6a7b8c9d0e1f2' }); assert.strictEqual(r.code, 200);
+  r = await call('POST', 'vip/redeem', { phone: '9333333333', code, dk: 'a1b2c3d4e5f6a7b8c9d0e1f2' }); assert.strictEqual(r.code, 400, 'single use');
   // providers: raw key rejected, SSRF blocked
   r = await call('POST', 'providers', { name: 'x', url: 'https://example.com/v1', secret: 'sk-raw' }, A); assert.strictEqual(r.code, 400);
   r = await call('POST', 'providers', { name: 'x', url: 'http://example.com/v1', secret: '${X_KEY}' }, A); assert.strictEqual(r.code, 400, 'https only');

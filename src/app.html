@@ -61,7 +61,7 @@
     <div class="card">
       <h3 data-i="access">Your access</h3>
       <div id="accessBox" class="mut">…</div>
-      <div class="bar" style="margin:10px 0"><i id="trialBar" style="width:0"></i></div>
+      <div class="bar" style="margin:10px 0"><i id="trialBar" title="free questions left" style="width:0"></i></div>
       <button class="btn gold sm" onclick="openPass()" data-i="buy">Get Day Pass</button>
     </div>
     <div class="card">
@@ -126,15 +126,14 @@
       <label>Cashfree Payment Form URL (optional)</label><input id="stCfForm" placeholder="https://payments.cashfree.com/forms/REALWEALTH">
       <label>UPI ID shown to visitors (optional)</label><input id="stUpi" placeholder="name@bank">
       <label>WhatsApp group link (screenshot + UTR)</label><input id="stWa" placeholder="https://chat.whatsapp.com/...">
-      <label>Hermes payment-sync poll URL (GET ?phone= → {"paid":true,"days":N})</label><input id="stHermes" placeholder="https://your-endpoint.example/paid">
-      <label><input type="checkbox" id="stAuto" style="width:auto"> Auto-approve return URL params (?payment_status=SUCCESS / ?cf_status=paid / #paid) — ⚠ insecure: anyone can type these. Keep OFF in production.</label>
+      <p class="small mut">Unlock happens only after verified payment: Cashfree verify/webhook, approved UTR, VIP code, or Hermes push (server secret). The pass is bound to the device that paid.</p>
       <button class="btn" onclick="saveSettings()">Save</button>
       <h3>UTR claims</h3><button class="btn sm" onclick="loadClaims()">Refresh</button><div id="claimTbl"></div>
       <h3>VIP codes</h3><div class="row"><input id="vipDays" type="number" min="1" value="1" placeholder="days"><input id="vipUses" type="number" min="1" value="1" placeholder="uses"><button class="btn" onclick="makeVip()">Create code</button></div><div id="vipOut" class="mut"></div>
     </div>
     <div class="sub" id="s-site">
       <label>Hero headline</label><input id="stHero">
-      <div class="row"><div><label>Accent colour</label><input id="stAccent" type="color" value="#0ea5e9"></div><div><label>Trial hours</label><input id="stTrial" type="number" min="0"></div><div><label>Free questions (no pass)</label><input id="stFree" type="number" min="0"></div></div>
+      <div class="row"><div><label>Accent colour</label><input id="stAccent" type="color" value="#0ea5e9"></div><div><label>Free questions per device (then pay)</label><input id="stFree" type="number" min="0"></div></div>
       <label>Notice banner (HTML)</label><textarea id="stNotice"></textarea>
       <label><input type="checkbox" id="stAds" style="width:auto"> Show banner ads live</label>
       <label>Ad code (AdSense / AdMob-web / any HTML)</label><textarea id="stAdHtml"></textarea>
@@ -173,7 +172,7 @@
       <p class="small mut">Short Google AI Studio prompt (copy): <code id="gaiPrompt">Using only the bare text of India's Telecommunications Act, 2023, write 10 MCQs with 4 options, the correct answer and the section number. Do not invent facts.</code> <button class="btn alt sm" onclick="copyText(document.getElementById('gaiPrompt').textContent)">Copy</button></p>
     </div>
     <div class="sub" id="s-test">
-      <div class="row"><button class="btn" onclick="simulateHermes()">Simulate Hermes webhook push (1 day, this device)</button><button class="btn alt" onclick="toggleVipSim()">Toggle VIP simulation</button><button class="btn alt" onclick="resetTrial()">Reset my trial</button></div>
+      <div class="row"><button class="btn" onclick="simulateHermes()">Simulate Hermes webhook push (1 day, this device)</button><button class="btn alt" onclick="toggleVipSim()">Toggle VIP simulation</button><button class="btn alt" onclick="resetTrial()">Reset free questions (this device)</button></div>
       <p class="small mut">Simulations only change this browser. Real unlocks come from Cashfree verify / webhook / approved UTR / VIP code / Hermes push.</p>
       <div id="health" class="mut small"></div>
     </div>

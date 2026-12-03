@@ -108,7 +108,7 @@ pre{white-space:pre-wrap;background:#0b1426;padding:10px;border-radius:10px;over
     <div class="card">
       <h3 data-i="access">Your access</h3>
       <div id="accessBox" class="mut">…</div>
-      <div class="bar" style="margin:10px 0"><i id="trialBar" style="width:0"></i></div>
+      <div class="bar" style="margin:10px 0"><i id="trialBar" title="free questions left" style="width:0"></i></div>
       <button class="btn gold sm" onclick="openPass()" data-i="buy">Get Day Pass</button>
     </div>
     <div class="card">
@@ -173,15 +173,14 @@ pre{white-space:pre-wrap;background:#0b1426;padding:10px;border-radius:10px;over
       <label>Cashfree Payment Form URL (optional)</label><input id="stCfForm" placeholder="https://payments.cashfree.com/forms/REALWEALTH">
       <label>UPI ID shown to visitors (optional)</label><input id="stUpi" placeholder="name@bank">
       <label>WhatsApp group link (screenshot + UTR)</label><input id="stWa" placeholder="https://chat.whatsapp.com/...">
-      <label>Hermes payment-sync poll URL (GET ?phone= → {"paid":true,"days":N})</label><input id="stHermes" placeholder="https://your-endpoint.example/paid">
-      <label><input type="checkbox" id="stAuto" style="width:auto"> Auto-approve return URL params (?payment_status=SUCCESS / ?cf_status=paid / #paid) — ⚠ insecure: anyone can type these. Keep OFF in production.</label>
+      <p class="small mut">Unlock happens only after verified payment: Cashfree verify/webhook, approved UTR, VIP code, or Hermes push (server secret). The pass is bound to the device that paid.</p>
       <button class="btn" onclick="saveSettings()">Save</button>
       <h3>UTR claims</h3><button class="btn sm" onclick="loadClaims()">Refresh</button><div id="claimTbl"></div>
       <h3>VIP codes</h3><div class="row"><input id="vipDays" type="number" min="1" value="1" placeholder="days"><input id="vipUses" type="number" min="1" value="1" placeholder="uses"><button class="btn" onclick="makeVip()">Create code</button></div><div id="vipOut" class="mut"></div>
     </div>
     <div class="sub" id="s-site">
       <label>Hero headline</label><input id="stHero">
-      <div class="row"><div><label>Accent colour</label><input id="stAccent" type="color" value="#0ea5e9"></div><div><label>Trial hours</label><input id="stTrial" type="number" min="0"></div><div><label>Free questions (no pass)</label><input id="stFree" type="number" min="0"></div></div>
+      <div class="row"><div><label>Accent colour</label><input id="stAccent" type="color" value="#0ea5e9"></div><div><label>Free questions per device (then pay)</label><input id="stFree" type="number" min="0"></div></div>
       <label>Notice banner (HTML)</label><textarea id="stNotice"></textarea>
       <label><input type="checkbox" id="stAds" style="width:auto"> Show banner ads live</label>
       <label>Ad code (AdSense / AdMob-web / any HTML)</label><textarea id="stAdHtml"></textarea>
@@ -220,7 +219,7 @@ pre{white-space:pre-wrap;background:#0b1426;padding:10px;border-radius:10px;over
       <p class="small mut">Short Google AI Studio prompt (copy): <code id="gaiPrompt">Using only the bare text of India's Telecommunications Act, 2023, write 10 MCQs with 4 options, the correct answer and the section number. Do not invent facts.</code> <button class="btn alt sm" onclick="copyText(document.getElementById('gaiPrompt').textContent)">Copy</button></p>
     </div>
     <div class="sub" id="s-test">
-      <div class="row"><button class="btn" onclick="simulateHermes()">Simulate Hermes webhook push (1 day, this device)</button><button class="btn alt" onclick="toggleVipSim()">Toggle VIP simulation</button><button class="btn alt" onclick="resetTrial()">Reset my trial</button></div>
+      <div class="row"><button class="btn" onclick="simulateHermes()">Simulate Hermes webhook push (1 day, this device)</button><button class="btn alt" onclick="toggleVipSim()">Toggle VIP simulation</button><button class="btn alt" onclick="resetTrial()">Reset free questions (this device)</button></div>
       <p class="small mut">Simulations only change this browser. Real unlocks come from Cashfree verify / webhook / approved UTR / VIP code / Hermes push.</p>
       <div id="health" class="mut small"></div>
     </div>
@@ -1266,10 +1265,11 @@ function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } c
 function save(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
 var S = load(LS.st, {});
 if (S.trialStart == null) { S.trialStart = Date.now(); S.xp = 0; S.best = {}; S.seen = {}; S.wrong = {}; S.badges = []; S.sid = rand(); save(LS.st, S); }
-var DEF_SET = { trialHours: 24, freeCount: 120, price: 1, cfFormUrl: 'https://payments.cashfree.com/forms/REALWEALTH' };
+var DEF_SET = { freeCount: 10, price: 1, cfFormUrl: 'https://payments.cashfree.com/forms/REALWEALTH' };
 var SET = Object.assign({}, DEF_SET, load(LS.set, {}));
 var ADM = load(LS.adm, null); // {token|null, local:true, exp}
 if (ADM && ADM.exp < Date.now()) { ADM = null; localStorage.removeItem(LS.adm); }
+if (!S.dk) { S.dk = rand() + rand(); save(LS.st, S); } // device key: pass is bound to the device that paid
 function persist() { save(LS.st, S); }
 function rand() { var a = new Uint8Array(10); crypto.getRandomValues(a); return Array.from(a, function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1302,17 +1302,17 @@ function applyLang(code) {
 // ---------------- Access model ----------------
 function bi() { return (S.lang || 'hng') === 'hng'; }
 function isAdmin() { return !!ADM; }
-function passActive() { return (S.passUntil || 0) > Date.now() || (S.vipSim === true); }
-function trialLeft() { return Math.max(0, S.trialStart + (Number(SET.trialHours) || 0) * 3600e3 - Date.now()); }
-function fullAccess() { return isAdmin() || passActive() || trialLeft() > 0; }
-function freePool() { var n = Number(SET.freeCount) || 0; return Q.filter(function (q) { return q.id % 19 === 1; }).slice(0, n); }
+function passActive() { return (S.passUntil || 0) > Date.now() || (S.vipSim === true && isAdmin()); }
+function fullAccess() { return isAdmin() || passActive(); } // no free trial: only paid / admin
+function freeN() { var n = Number(SET.freeCount); return isNaN(n) ? 10 : Math.max(0, n); }
+function freePool() { return Q.filter(function (q) { return q.id % 19 === 1; }).slice(0, freeN()); }
+function freeLeft() { S.freeAns = S.freeAns || {}; return Math.max(0, freeN() - Object.keys(S.freeAns).length); }
 function fmtDur(ms) { var h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3); return h >= 48 ? Math.floor(h / 24) + ' days ' + (h % 24) + ' h' : h + ' h ' + m + ' m'; }
 function renderAccess() {
   var p = $('accessPill'), box = $('accessBox'), bar = $('trialBar');
   if (isAdmin()) { p.className = 'pill adm'; p.textContent = 'ADMIN'; box.innerHTML = 'Admin — all locks bypassed permanently.<span class="hx">Admin — saare lock hamesha ke liye khule.</span>'; bar.style.width = '100%'; }
   else if (passActive()) { p.className = 'pill vip'; p.textContent = 'VIP'; box.innerHTML = S.vipSim ? 'VIP simulation ON (test only)<span class="hx">VIP simulation chalu (sirf test)</span>' : 'Day Pass active — <b>' + fmtDur(S.passUntil - Date.now()) + '</b> left (till ' + new Date(S.passUntil).toLocaleString() + ').<span class="hx">Day Pass chalu hai — ' + fmtDur(S.passUntil - Date.now()) + ' baaki.</span>'; bar.style.width = '100%'; }
-  else if (trialLeft() > 0) { var t = trialLeft(); p.className = 'pill'; p.textContent = 'Trial ' + fmtDur(t); box.innerHTML = 'Free trial: <b>' + fmtDur(t) + '</b> left — all modes unlocked.<span class="hx">Free trial ' + fmtDur(t) + ' baaki — saare modes khule hain.</span>'; bar.style.width = (100 * t / ((Number(SET.trialHours) || 1) * 3600e3)) + '%'; }
-  else { p.className = 'pill off'; p.textContent = 'FREE'; box.innerHTML = 'Trial over. Free set: ' + freePool().length + ' questions (Quick mode). Get a Day Pass for all ' + Q.length + ' MCQs and all game modes.<span class="hx">Trial khatam. Free me ' + freePool().length + ' sawal (Quick mode). Saare ' + Q.length + ' MCQs aur saare modes ke liye Day Pass lo — ₹' + (SET.price || 1) + ' roz.</span>'; bar.style.width = '0'; }
+  else { var fl = freeLeft(), fn = freeN(); p.className = 'pill off'; p.textContent = 'FREE ' + fl + '/' + fn; box.innerHTML = (fl > 0 ? '<b>' + fl + '</b> of ' + fn + ' free questions left. After that, only a paid Day Pass (₹' + (SET.price || 1) + '/day) unlocks all ' + Q.length + ' MCQs.<span class="hx">' + fn + ' me se <b>' + fl + '</b> free sawal baaki. Uske baad sirf payment karne par Day Pass (₹' + (SET.price || 1) + ' roz) se saare ' + Q.length + ' MCQs khulenge.</span>' : 'Free questions used up. Pay for a Day Pass to continue.<span class="hx">Free sawal khatam. Aage khelne ke liye Day Pass ka payment karein.</span>'); bar.style.width = (fn ? 100 * fl / fn : 0) + '%'; }
   $('adminTab').style.display = isAdmin() ? '' : 'none';
   document.querySelectorAll('.price').forEach(function (e) { e.textContent = SET.price || 1; });
   renderModes();
@@ -1399,7 +1399,9 @@ function seeded(seed) { return function () { seed = (seed * 9301 + 49297) % 2332
 var G = null, timer = null;
 window.startMode = function (mode) {
   var full = fullAccess(), pool = full ? Q : freePool();
-  if (!full && mode !== 'quick') { toast('🔒 Trial over — get a Day Pass (₹' + (SET.price || 1) + '/day) to unlock'); return openPass(); }
+  if (!full && mode !== 'quick') { toast('🔒 Only paid Day Pass users can play this mode / Yeh mode sirf Day Pass walon ke liye'); return openPass(); }
+  if (!full && freeLeft() <= 0) { toast('🔒 ' + freeN() + ' free questions used — pay for a Day Pass / Free sawal khatam, Day Pass lo'); return openPass(); }
+  if (!full) pool = pool.filter(function (q) { return !S.freeAns[q.id]; });
   var list;
   if (mode === 'sprint') list = shuffled(pool.filter(function (q) { return q.g === $('grpSel').value; })).slice(0, 15);
   else if (mode === 'type') list = shuffled(pool.filter(function (q) { return q.t === $('typeSel').value; })).slice(0, 15);
@@ -1437,7 +1439,7 @@ function answer(i) {
   if (G.answered) return; G.answered = true;
   var q = G.list[G.i], ok = i === q.a, btns = $('opts').querySelectorAll('.opt');
   btns[q.a].classList.add('good'); if (!ok) btns[i].classList.add('wrong');
-  S.seen[q.id] = 1;
+  S.seen[q.id] = 1; if (!fullAccess()) { S.freeAns = S.freeAns || {}; S.freeAns[q.id] = 1; renderAccess(); }
   if (ok) { G.streak++; G.right++; G.maxStreak = Math.max(G.maxStreak, G.streak); G.score += 10 + Math.min(20, 2 * (G.streak - 1)); delete S.wrong[q.id]; if (navigator.vibrate) navigator.vibrate(15); }
   else { G.streak = 0; S.wrong[q.id] = 1; if (G.lives != null) G.lives--; if (navigator.vibrate) navigator.vibrate([40, 40, 40]); }
   $('exp').innerHTML = (ok ? '<b class="ok">✔ Correct' + (bi() ? ' / Sahi jawab' : '') + '</b>' : '<b class="bad">✘ Wrong' + (bi() ? ' / Galat' : '') + '</b> — answer' + (bi() ? ' / sahi jawab' : '') + ': <b>' + esc(q.o[q.a]) + '</b>') + '<br><span class="small">📖 ' + esc(q.n) + '</span>';
@@ -1447,7 +1449,7 @@ function answer(i) {
   if (G.lives === 0) return setTimeout(endGame, 900);
   $('nextBtn').style.display = '';
 }
-window.nextQ = function () { G.i++; if (G.i >= G.list.length) { if (G.mode === 'survival' || G.mode === 'blitz') { G.list = G.list.concat(shuffled(fullAccess() ? Q : freePool())); } else return endGame(); } showQ(); };
+window.nextQ = function () { if (!fullAccess() && freeLeft() <= 0) { endGame(); toast('🔒 Free questions over — pay for a Day Pass / Free sawal khatam'); return openPass(); } G.i++; if (G.i >= G.list.length) { if (G.mode === 'survival' || G.mode === 'blitz') { G.list = G.list.concat(shuffled(fullAccess() ? Q : freePool())); } else return endGame(); } showQ(); };
 window.endGame = function (silent) {
   clearInterval(timer); if (!G) return;
   var g = G; G = null; S.xp = (S.xp || 0) + g.score; S.best[g.mode] = Math.max(S.best[g.mode] || 0, g.score);
@@ -1499,7 +1501,7 @@ window.payCashfree = function () {
   if (!phone()) { closeM('mPass'); go('home'); return toast('Login with name + mobile first'); }
   if (!navigator.onLine) return payStatus('📴 You are offline. Payment needs internet; the rest of the app works offline.');
   var days = calcAmt(); payStatus('Creating secure order…');
-  api('pay/create', { body: { phone: phone(), days: days } })
+  api('pay/create', { body: { phone: phone(), days: days, dk: S.dk } })
     .then(function (j) {
       S.pending = Date.now(); S.lastOrder = j.order_id; persist();
       return loadScript('https://sdk.cashfree.com/js/v3/cashfree.js').then(function () { return Cashfree({ mode: j.mode }).checkout({ paymentSessionId: j.payment_session_id, redirectTarget: '_self' }); });
@@ -1508,8 +1510,7 @@ window.payCashfree = function () {
 };
 window.syncNow = function (manual) {
   if (!phone() || !navigator.onLine) { if (manual) toast(phone() ? 'Offline' : 'Login first'); return Promise.resolve(); }
-  var jobs = [api('pay/sync?phone=' + phone()).then(function (j) { if (j.paid) grant(j.until, j.token, 'server'); else if (manual) toast('No payment found yet'); }).catch(function () { if (manual) toast('Server not reachable'); })];
-  if (SET.hermesPollUrl && /^https:\/\//.test(SET.hermesPollUrl)) jobs.push(fetch(SET.hermesPollUrl + (SET.hermesPollUrl.indexOf('?') < 0 ? '?' : '&') + 'phone=' + phone()).then(function (r) { return r.json(); }).then(function (j) { if (j && (j.paid === true || j.status === 'PAID')) { var until = j.until || (Date.now() + (Number(j.days) || 1) * 86400e3); grant(until, null, 'Hermes'); } }).catch(function () {}));
+  var jobs = [api('pay/sync?phone=' + phone() + '&dk=' + S.dk).then(function (j) { if (j.paid) grant(j.until, j.token, 'server'); else if (j.otherDevice) { if (manual) toast('Is number ka pass doosre device par hai — jis device se payment hua wahi khulega'); } else if (manual) toast('No payment found yet / Payment abhi nahi mila'); }).catch(function () { if (manual) toast('Server not reachable'); })];
   return Promise.all(jobs);
 };
 var syncT = null;
@@ -1523,16 +1524,11 @@ function handleReturn() {
   if (oid) {
     var tries = 0;
     (function v() {
-      api('pay/verify?order_id=' + encodeURIComponent(oid)).then(function (j) {
+      api('pay/verify?order_id=' + encodeURIComponent(oid) + '&dk=' + S.dk).then(function (j) {
         if (j.paid) { grant(j.until, j.token, 'Cashfree verified'); cleanUrl(); }
         else if (++tries < 8) setTimeout(v, 3000); else { toast('Payment not confirmed yet (' + (j.status || '…') + '). We will keep checking.'); cleanUrl(); }
       }).catch(function (e) { if (++tries < 8) setTimeout(v, 3000); else toast(e.message); });
     })();
-  }
-  var st = (u.searchParams.get('payment_status') || u.searchParams.get('cf_status') || '').toLowerCase();
-  if ((st === 'success' || st === 'paid' || new URL(INIT_URL).hash === '#paid') && SET.autoApproveReturn === true) {
-    var days = Math.max(1, Math.min(365, parseInt(u.searchParams.get('days'), 10) || 1));
-    grant(Math.max(Date.now(), S.passUntil || 0) + days * 86400e3, null, 'return URL (auto-approve)'); cleanUrl();
   }
 }
 function cleanUrl() { history.replaceState({ tab: curTab }, '', location.pathname); }
@@ -1541,13 +1537,13 @@ window.submitUtr = function () {
   var utr = $('pUtr').value.trim(), amt = Number($('pPaid').value);
   if (!/^[A-Za-z0-9]{6,22}$/.test(utr)) return toast('Enter UTR / Reference ID (6–22 letters/digits)');
   if (!(amt >= 1)) return toast('Enter amount paid');
-  api('claim', { body: { phone: phone(), name: S.user.name, utr: utr, amount: amt } })
+  api('claim', { body: { phone: phone(), name: S.user.name, utr: utr, amount: amt, dk: S.dk } })
     .then(function (j) { S.pending = Date.now(); persist(); payStatus('✅ ' + esc(j.message)); syncLoop(); }, function (e) { payStatus('⚠ ' + esc(e.message) + (SET.waGroup ? ' — please send the screenshot + UTR on WhatsApp.' : '')); });
   if (SET.waGroup) $('waLink').href = SET.waGroup;
 };
 window.redeemVip = function () {
   if (!phone()) return toast('Login first');
-  api('vip/redeem', { body: { phone: phone(), code: $('pVip').value } }).then(function (j) { grant(j.until, j.token, 'VIP code'); }, function (e) { toast(e.message); });
+  api('vip/redeem', { body: { phone: phone(), code: $('pVip').value, dk: S.dk } }).then(function (j) { grant(j.until, j.token, 'VIP code'); }, function (e) { toast(e.message); });
 };
 
 // ---------------- Settings / site (Blogger-style live editing) ----------------
@@ -1604,8 +1600,8 @@ window.adminLogin = function () {
 var admTimer = null;
 function admOpen() {
   $('admMode').textContent = ADM && ADM.token ? 'server session' : 'offline admin (local only)';
-  ['stHero', 'stAccent', 'stTrial', 'stFree', 'stNotice', 'stAds', 'stAdHtml', 'stHtml', 'stCss', 'stJs', 'stGName', 'stGMail', 'stCfForm', 'stUpi', 'stWa', 'stHermes', 'stAuto'].forEach(function (id) {
-    var k = { stHero: 'heroTitle', stAccent: 'accent', stTrial: 'trialHours', stFree: 'freeCount', stNotice: 'notice', stAds: 'adsOn', stAdHtml: 'adHtml', stHtml: 'customHtml', stCss: 'customCss', stJs: 'customJs', stGName: 'grievanceName', stGMail: 'grievanceEmail', stCfForm: 'cfFormUrl', stUpi: 'upiId', stWa: 'waGroup', stHermes: 'hermesPollUrl', stAuto: 'autoApproveReturn' }[id];
+  ['stHero', 'stAccent', 'stFree', 'stNotice', 'stAds', 'stAdHtml', 'stHtml', 'stCss', 'stJs', 'stGName', 'stGMail', 'stCfForm', 'stUpi', 'stWa'].forEach(function (id) {
+    var k = { stHero: 'heroTitle', stAccent: 'accent', stFree: 'freeCount', stNotice: 'notice', stAds: 'adsOn', stAdHtml: 'adHtml', stHtml: 'customHtml', stCss: 'customCss', stJs: 'customJs', stGName: 'grievanceName', stGMail: 'grievanceEmail', stCfForm: 'cfFormUrl', stUpi: 'upiId', stWa: 'waGroup' }[id];
     var el = $(id); if (el.type === 'checkbox') el.checked = SET[k] === true; else if (SET[k] != null) el.value = SET[k];
   });
   livePreview(); loadStats(); clearInterval(admTimer); admTimer = setInterval(function () { if (curTab === 'admin') loadStats(); }, 10000);
@@ -1633,7 +1629,7 @@ window.loadClaims = function () { if (!ADM || !ADM.token) return; api('claims').
 window.decide = function (utr, ok, days) { if (ok) days = parseInt(prompt('Days to grant (verify amount in your bank/Cashfree first):', days), 10); if (ok && !days) return; api('claim/decide', { body: { utr: utr, approve: !!ok, days: days } }).then(function () { toast(ok ? 'Approved — user unlocks automatically' : 'Rejected'); loadClaims(); }, function (e) { toast(e.message); }); };
 window.makeVip = function () { if (needServer()) return; api('vip/create', { body: { days: $('vipDays').value, uses: $('vipUses').value } }).then(function (j) { $('vipOut').innerHTML = 'Code: <b>' + esc(j.code) + '</b> (' + j.days + ' days) <button class="btn alt sm" onclick="copyText(\'' + esc(j.code) + '\')">Copy</button>'; }, function (e) { toast(e.message); }); };
 function collectSettings() {
-  return { heroTitle: $('stHero').value, accent: $('stAccent').value, trialHours: Number($('stTrial').value) || 0, freeCount: Number($('stFree').value) || 0, notice: $('stNotice').value, adsOn: $('stAds').checked, adHtml: $('stAdHtml').value, customHtml: $('stHtml').value, customCss: $('stCss').value, customJs: $('stJs').value, grievanceName: $('stGName').value, grievanceEmail: $('stGMail').value, cfFormUrl: $('stCfForm').value.trim(), upiId: $('stUpi').value.trim(), waGroup: $('stWa').value.trim(), hermesPollUrl: $('stHermes').value.trim(), autoApproveReturn: $('stAuto').checked };
+  return { heroTitle: $('stHero').value, accent: $('stAccent').value, freeCount: $('stFree').value === '' ? 10 : Math.max(0, Number($('stFree').value) || 0), notice: $('stNotice').value, adsOn: $('stAds').checked, adHtml: $('stAdHtml').value, customHtml: $('stHtml').value, customCss: $('stCss').value, customJs: $('stJs').value, grievanceName: $('stGName').value, grievanceEmail: $('stGMail').value, cfFormUrl: $('stCfForm').value.trim(), upiId: $('stUpi').value.trim(), waGroup: $('stWa').value.trim() };
 }
 window.saveSettings = function () {
   var s = collectSettings(); SET = Object.assign(SET, s); save(LS.set, SET); applySettings();
@@ -1683,7 +1679,7 @@ window.aiRun = function () {
 // test tools
 window.simulateHermes = function () { if (!isAdmin()) return; var m = { type: 'hermes-sim', days: 1 }; onPayMsg(m); try { bc && bc.postMessage(m); } catch (e) {} toast('Simulated Hermes push: +1 day on this device'); };
 window.toggleVipSim = function () { S.vipSim = !S.vipSim; persist(); renderAccess(); toast('VIP simulation ' + (S.vipSim ? 'ON' : 'OFF')); };
-window.resetTrial = function () { S.trialStart = Date.now(); persist(); renderAccess(); toast('Trial reset'); };
+window.resetTrial = function () { S.freeAns = {}; persist(); renderAccess(); toast('Free questions reset on this device'); };
 
 // ---------------- Online/offline + SW ----------------
 function net() { var on = navigator.onLine; $('netPill').textContent = on ? 'online' : 'offline'; $('netPill').className = 'pill' + (on ? '' : ' off'); if (on) { syncNow(); if (S.vidPending && S.user) { S.vidPending = false; persist(); api('visitor', { body: Object.assign({ consent: true }, S.user) }).then(function (j) { S.vid = j.vid; persist(); }).catch(function () {}); } } }
