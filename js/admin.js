@@ -182,8 +182,8 @@ PAGES.mcq=()=>{const SUB=window.CLA_SUBJECTS,PER=25;let f="",sub="",pg=0,show=fa
   const draw=()=>{const t=f.toLowerCase();const L=C.pool.filter(q=>(!sub||q.s===sub)&&(!t||(q.q+" "+q.o.join(" ")).toLowerCase().includes(t)));
     const max=Math.max(0,Math.ceil(L.length/PER)-1);pg=Math.min(pg,max);const P=L.slice(pg*PER,pg*PER+PER);
     $("#qc").textContent=`${L.length.toLocaleString("en-IN")} questions · page ${pg+1} of ${max+1}`;$("#qp").disabled=pg===0;$("#qn").disabled=pg>=max;
-    $("#ql").start=pg*PER+1;$("#ql").innerHTML=P.map(q=>`<li><p class="mq"><span class="tag">${esc(SUB[q.s]||q.s)}</span> ${esc(q.q)}</p><ol class="mo" type="A">${q.o.map((o,i)=>`<li class="${show&&i===q.a?"ok":""}">${esc(o)}${show&&i===q.a?" ✓":""}</li>`).join("")}</ol>
-      <details ${show?"open":""}><summary>Answer &amp; explanation</summary><p><b>${"ABCD"[q.a]}. ${esc(q.o[q.a])}</b></p><p class="pre">${esc(q.e||"")}</p></details></li>`).join("");};
+    $("#ql").start=pg*PER+1;$("#ql").innerHTML=P.map(q=>`<li><p class="mq"><span class="tag">${esc(SUB[q.s]||q.s)}</span> ${esc(q.q)}</p>${q.qh?`<p class="q-hi" lang="hi-Latn">${esc(q.qh)}</p>`:""}<ol class="mo" type="A">${q.o.map((o,i)=>`<li class="${show&&i===q.a?"ok":""}">${esc(o)}${show&&i===q.a?" ✓":""}</li>`).join("")}</ol>
+      <details ${show?"open":""}><summary>Answer &amp; explanation</summary><p><b>${"ABCD"[q.a]}. ${esc(q.o[q.a])}</b></p><p class="pre">${esc(q.e||"")}</p>${q.eh?`<p class="pre e-hi" lang="hi-Latn">${esc(q.eh)}</p>`:""}</details></li>`).join("");};
   let tm;$("#qs").oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{f=e.target.value.trim();pg=0;draw();},200);};
   $("#qf").onchange=e=>{sub=e.target.value;pg=0;draw();};$("#qa").onchange=e=>{show=e.target.checked;draw();};
   $("#qp").onclick=()=>{pg--;draw();$("#pane").scrollTo?.(0,0);window.scrollTo(0,0);};$("#qn").onclick=()=>{pg++;draw();window.scrollTo(0,0);};draw();};

@@ -14,15 +14,21 @@ const OUT=[],SEEN=new Set();let PRI=0;
 const INR=n=>"₹"+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2});
 const fx=n=>Number.isInteger(n)?String(n):String(+n.toFixed(2));
 function add(s,q,ok,wr,e){const w=[...new Set(wr.map(String))].filter(x=>x!==String(ok));if(w.length<3)return false;
-  const o=shuf([String(ok),...shuf(w).slice(0,3)]);const key=q+"|"+[...o].sort().join("|");if(SEEN.has(q)||SEEN.has(key))return false;
-  OUT.push([s,q,o,o.indexOf(String(ok)),e,PRI]);SEEN.add(key);if(!/pairs? is/.test(q))SEEN.add(q);return true;}
-/* exam-style matching: rows = [[label, topic]], 'right' pair vs pairs with swapped topics */
-function match(s,ctx,rows,n){if(rows.length<4)return;PRI=1;const P=(l,t)=>`${l} – ${t}`;
-  for(let r=0;r<n;r++)rows.forEach(([l,t],i)=>{const o=shuf(rows.map((x,j)=>j).filter(j=>j!==i)).slice(0,3);
-    const wrong=o.map(j=>{let k;do{k=ri(0,rows.length-1);}while(k===j||rows[k][1]===rows[j][1]);return P(rows[j][0],rows[k][1]);});
-    add(s,`Which of the following pairs is correctly matched? (${ctx})`,P(l,t),wrong,`Correct: ${l} – ${t}. In the other options the provision is paired with the wrong subject.`);
-    const okp=o.map(j=>P(rows[j][0],rows[j][1]));let k;do{k=ri(0,rows.length-1);}while(rows[k][1]===t);const bad=P(l,rows[k][1]);
-    add(s,`Which of the following pairs is NOT correctly matched? (${ctx})`,bad,okp,`${l} actually deals with “${t}”, not “${rows[k][1]}”. The other three pairs are correct.`);});PRI=0;}
+  if(SEEN.has(q))return false;const o=shuf([String(ok),...shuf(w).slice(0,3)]);
+  OUT.push([s,q,o,o.indexOf(String(ok)),e,PRI]);SEEN.add(q);return true;}
+/* exam-style matching (RRB/UPSC "consider the following pairs") – every stem lists its own pairs, so no two questions read the same */
+const COMBOS=[["1 only",[1]],["2 only",[2]],["3 only",[3]],["1 and 2 only",[1,2]],["2 and 3 only",[2,3]],["1 and 3 only",[1,3]],["1, 2 and 3",[1,2,3]],["None of the above",[]]];
+const HOWMANY=["None","Only one","Only two","All three"];
+function match(s,ctx,rows,n){if(rows.length<4)return;PRI=1;
+  for(let r=0;r<n*rows.length;r++){const idx=shuf(rows.map((_,j)=>j)).slice(0,3);
+    const pairs=idx.map(j=>{if(R()<.5)return [rows[j][0],rows[j][1],true,rows[j][1]];const alt=rows.filter(x=>x[1]!==rows[j][1]);if(!alt.length)return [rows[j][0],rows[j][1],true,rows[j][1]];
+      return [rows[j][0],pick(alt)[1],false,rows[j][1]];});
+    const okIdx=pairs.map((p,i)=>p[2]?i+1:0).filter(Boolean);const list=pairs.map((p,i)=>`${i+1}. ${p[0]} – ${p[1]}`).join("\n");
+    const ex=pairs.map((p,i)=>`${i+1}. ${p[0]} – ${p[1]} ${p[2]?"✓ correct":"✗ wrong (correct: "+p[3]+")"}`).join("\n");
+    if(R()<.6){const right=COMBOS.find(c=>c[1].join()===okIdx.join())[0];
+      add(s,`Consider the following pairs (${ctx}):\n${list}\nWhich of the pairs given above is/are correctly matched?`,right,COMBOS.map(c=>c[0]),ex);}
+    else add(s,`Consider the following pairs (${ctx}):\n${list}\nHow many of the above pairs are correctly matched?`,HOWMANY[okIdx.length],HOWMANY,ex);}
+  PRI=0;}
 const others=(arr,i,k)=>shuf(arr.filter((x,j)=>j!==i&&x!==arr[i])).slice(0,k);
 
 /* ---------- 1. Bare-act section maps ---------- */
@@ -410,11 +416,11 @@ const REASON=[
 const QUOTA={law:5000,ga:1500,reason:1500,maths:1000,sci:1000};
 const BUCKET=s=>({rly:"law",const:"law",labour:"law",cpc:"law",contract:"law",admin:"law",crim:"law",ol:"ga",gk:"ga",reason:"reason",maths:"maths",sci:"sci"}[s]);
 actQs();constQs();yearQs();rlyGk();gaSci();
-for(const [s,act,rows] of ACTS)match(s,act,rows,6);
-match("const","Constitution of India – Articles",ART.map(a=>["Article "+a[0],a[1]]),6);
-match("const","Constitution of India – Schedules",SCH,5);match("const","Constitutional Amendments",AMD,5);
-match("ol","Railway zones and headquarters",ZONES,5);match("ol","Railway production units",PU,5);
-const yb={};YEARS.forEach(y=>(yb[y[0]]=yb[y[0]]||[]).push([y[1],String(y[2])]));for(const k in yb)match(k,"Act and year of enactment",yb[k],5);
+for(const [s,act,rows] of ACTS)match(s,act,rows,20);
+match("const","Constitution of India – Articles",ART.map(a=>["Article "+a[0],a[1]]),20);
+match("const","Constitution of India – Schedules",SCH,15);match("const","Constitutional Amendments",AMD,15);
+match("ol","Railway zones and headquarters",ZONES,15);match("ol","Railway production units",PU,15);
+const yb={};YEARS.forEach(y=>(yb[y[0]]=yb[y[0]]||[]).push([y[1],String(y[2])]));for(const k in yb)match(k,"Act and year of enactment",yb[k],15);
 const seedN={};(window.CLA_SEED||[]).forEach(q=>{const b=BUCKET(q[0]);if(b)seedN[b]=(seedN[b]||0)+1;});
 const need=b=>QUOTA[b]-(seedN[b]||0);
 const cnt=b=>OUT.filter(q=>BUCKET(q[0])===b).length;

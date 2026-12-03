@@ -96,9 +96,9 @@ function renderHud(){const xp=ME?ME.xp:0,r=rankOf(xp);$("#hudXp").textContent=xp
 /* ---------- Questions pool ---------- */
 let POOL=[];
 async function buildPool(){
-  const seed=window.CLA_SEED.map((q,i)=>({id:"s"+i,s:q[0],q:q[1],o:q[2],a:q[3],e:q[4],src:"pyq"}));
-  const gen=(window.CLA_GEN||[]).map((q,i)=>({id:"g"+i,s:q[0],q:q[1],o:q[2],a:q[3],e:q[4],src:"bank"}));
-  const pub=(CFG.questions||[]).map((q,i)=>({id:q.id||"p"+i,s:q.s,q:q.q,o:q.o,a:q.a,e:q.e,src:q.src||"fresh"}));
+  const HH=window.CLA_HI_HAND||{};const seed=window.CLA_SEED.map((q,i)=>({id:"s"+i,s:q[0],q:q[1],o:q[2],a:q[3],e:q[4],qh:HH[q[1]]||"",src:"pyq"}));
+  const gen=(window.CLA_GEN||[]).map((q,i)=>({id:"g"+i,s:q[0],q:q[1],o:q[2],a:q[3],e:q[4],qh:q[5]||"",eh:q[6]||"",src:"bank"}));
+  const pub=(CFG.questions||[]).map((q,i)=>({id:q.id||"p"+i,s:q.s,q:q.q,o:q.o,a:q.a,e:q.e,qh:q.qh||"",eh:q.eh||"",src:q.src||"fresh"}));
   let local=[];if(sessionStorage.getItem("claAdmin")){try{local=await db.all("questions");}catch(e){}}
   const seen=new Set();POOL=[...seed,...gen,...pub,...local].filter(q=>q&&q.q&&Array.isArray(q.o)&&q.o.length===4&&q.a>=0&&q.a<4&&!seen.has(q.id)&&seen.add(q.id));
 }
@@ -206,9 +206,9 @@ function renderQ(){
    <div class="q-top"><a class="back" href="#/home" aria-label="Leave battle">${ic("back")}</a><span class="line-name">${esc(window.CLA_SUBJECTS[q.s]||q.s)}</span><span class="qnum"><b>${String(B.i+1).padStart(2,"0")}</b>/${String(B.qs.length).padStart(2,"0")}</span></div>
    <div class="ticks" aria-hidden="true">${B.qs.map((_,k)=>`<i class="${k<B.i?(B.res[k]?"ok":"bad"):k===B.i?"cur":""}"></i>`).join("")}</div>
    <div class="q-meta">${lamps(B.combo)}<span class="mut small">+${XP_BASE*(B.combo+1>=5?3:B.combo+1>=3?2:1)} XP if correct</span></div>
-   <h1 class="q-text" id="qt">${esc(q.q)}</h1>
+   <h1 class="q-text" id="qt">${esc(q.q)}</h1>${q.qh?`<p class="q-hi" lang="hi-Latn">${esc(q.qh)}</p>`:""}
    <div id="opts" role="group" aria-label="Options">${order.map((oi,k)=>`<button class="opt" data-oi="${oi}" aria-keyshortcuts="${k+1}"><span class="k">${"ABCD"[k]}</span><span class="ot">${esc(q.o[oi])}</span><span class="res" aria-hidden="true"></span></button>`).join("")}</div>
-   <div class="expl" id="expl"><div class="in"><h2>Why</h2><p>${esc(q.e||"")}</p></div></div>
+   <div class="expl" id="expl"><div class="in"><h2>Why</h2><p>${esc(q.e||"")}</p>${q.eh?`<p class="e-hi" lang="hi-Latn">${esc(q.eh)}</p>`:""}</div></div>
    <div id="nextWrap" class="hide"><button class="btn primary xl block" id="next">${B.i+1<B.qs.length?t("next"):"Finish battle"}</button></div>
    <p class="keys mut small" aria-hidden="true">Keys: 1–4 or A–D to answer, Enter for next</p>
   </section><div class="ad-slot" data-slot="infeed"></div>`);
@@ -230,7 +230,7 @@ async function answer(btn){
   }else{btn.classList.add("bad");btn.querySelector(".res").innerHTML=ic("x");B.combo=0;SFX.lose();ar.classList.add("flash-bad");if(navigator.vibrate)navigator.vibrate(120);}
   B.res[B.i]=ok;$(".q-meta .lamps").outerHTML=lamps(B.combo);
   ME.attempted++;if(!isVip())ME.freeUsed=(ME.freeUsed||0)+1;
-  ME.done=[...new Set([...(ME.done||[]),q.id])].slice(-3000);touchStreak();await saveMe();renderHud();
+  ME.done=[...new Set([...(ME.done||[]),q.id])];if(ME.done.length>=POOL.length)ME.done=[q.id]; /* repeat only after every question is seen */touchStreak();await saveMe();renderHud();
   $("#live").textContent=ok?"Correct! Explanation shown below.":"Wrong answer. Correct option highlighted; explanation shown below.";$("#expl").classList.add("open");$("#nextWrap").classList.remove("hide");setTimeout(()=>$("#next")?.focus({preventScroll:true}),80);
   $("#next").onclick=()=>{B.i++;if(B.i>=B.qs.length)return finishBattle();if(!isVip()&&freeLeft()<=0)return paywall();renderQ();window.scrollTo(0,0);};
   const after=rankOf(ME.xp);if(after.lvl>before){setTimeout(()=>{SFX.level();confetti();modal(`<div class="center"><div class="medal">${ic("trophy")}</div><h2 class="display">Level up</h2><p class="big-gold">Lv${after.lvl} ${esc(after.name)}</p>${routeMap(ME.xp)}<button class="btn primary xl block" id="keepB">Keep battling</button></div>`);$("#keepB").onclick=closeModal;},500);}
@@ -261,7 +261,7 @@ routes.mock=async()=>{if(!M)return go("#/home");if(!isVip())return paywall();ren
 function renderMock(){const q=M.qs[M.i];const done=Object.keys(M.ans).length;
   V(`<section class="arena" aria-labelledby="mq"><div class="q-top"><span class="line-name">Mock · ${esc(window.CLA_SUBJECTS[q.s]||"")}</span><span class="timer" id="mt" role="timer"></span></div>
   <div class="q-meta"><span class="qnum"><b>${M.i+1}</b>/${M.qs.length}</span><span class="mut small">${done} answered · +1 correct, −1/3 wrong</span></div>
-  <h1 class="q-text" id="mq">${esc(q.q)}</h1>
+  <h1 class="q-text" id="mq">${esc(q.q)}</h1>${q.qh?`<p class="q-hi" lang="hi-Latn">${esc(q.qh)}</p>`:""}
   ${q.o.map((o,k)=>`<button class="opt ${M.ans[M.i]===k?"sel":""}" data-k="${k}" aria-pressed="${M.ans[M.i]===k}"><span class="k">${"ABCD"[k]}</span><span class="ot">${esc(o)}</span></button>`).join("")}
   <div class="row2"><button class="btn ghost" id="prev" ${M.i?"":"disabled"}>${ic("back")}<span>Previous</span></button><button class="btn ghost" id="nx" ${M.i+1<M.qs.length?"":"disabled"}><span>Next</span>${ic("chev")}</button></div>
   <button class="btn gold block" id="sub">Submit mock</button></section>`);
