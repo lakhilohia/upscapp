@@ -39,6 +39,7 @@ label{font-size:13px;color:var(--mut)}.row{display:flex;gap:8px;flex-wrap:wrap;a
 .opt.good{background:#0f3a22;border-color:var(--ok)}.opt.wrong{background:#3a1414;border-color:var(--bad)}
 .hud{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}.hud span{background:#16213a;padding:4px 10px;border-radius:10px}
 .bar{height:6px;background:#16213a;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.hx{display:block;color:#a5b4fc;font-size:.92em;margin-top:4px}body:not(.bi) .hx{display:none}
 .hq{display:block;color:#a5b4fc;font-weight:500;font-size:15px;margin-top:8px;font-style:italic}.oh{display:block;color:#a5b4fc;font-size:13px;margin-top:3px}
 .exp{background:#0d1d33;border-left:3px solid var(--ac);padding:8px 12px;border-radius:8px;margin-top:8px;font-size:14px}
 .modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:20px 10px}
@@ -82,7 +83,7 @@ pre{white-space:pre-wrap;background:#0b1426;padding:10px;border-radius:10px;over
 <section class="pane on" id="p-home">
   <div class="card hero">
     <h1 id="heroTitle">Master the Telecommunications Act, 2023 — 2000+ MCQs</h1>
-    <div id="heroSub">Survival • Blitz • Section Sprint • UPSC-style statements. Questions are generated only from the bare-Act text (India Code).</div>
+    <div id="heroSub">Survival • Blitz • Section Sprint • UPSC-style statements. Questions are generated only from the bare-Act text (India Code).<span class="hx" style="color:#e0e7ff">Survival, Blitz, Section Sprint aur UPSC style sawal — sab kuch sirf original Act ke text (India Code) se banaya gaya hai.</span></div>
     <div class="row" style="margin-top:12px;max-width:520px">
       <button class="btn gold" onclick="go('play')">▶ <span data-i="start">Start Playing</span></button>
       <button class="btn alt" onclick="openPass()">₹ <span data-i="buy">Get Day Pass</span></button>
@@ -126,7 +127,7 @@ pre{white-space:pre-wrap;background:#0b1426;padding:10px;border-radius:10px;over
     <div class="grid" id="modes"></div>
     <div class="card"><h3>📚 Section Sprint</h3><div class="row"><select id="grpSel"></select><button class="btn" onclick="startMode('sprint')">Start</button></div>
       <h3>🎯 Practice by type</h3><div class="row"><select id="typeSel"></select><button class="btn" onclick="startMode('type')">Start</button></div>
-      <p class="small mut">Bank: <b id="bankCount"></b> MCQs (all from the bare Act; Schedule penalty amounts are not asked because they are not in the source text used).</p></div>
+      <p class="small mut">Bank: <b id="bankCount"></b> MCQs (all from the bare Act; Schedule penalty amounts are not asked because they are not in the source text used).<span class="hx">Saare sawal original Act se; Schedule ki penalty amounts nahi poochi gayi kyunki woh source text me nahi thi.</span></p></div>
   </div>
   <div id="game" style="display:none">
     <div class="card">
@@ -148,7 +149,7 @@ pre{white-space:pre-wrap;background:#0b1426;padding:10px;border-radius:10px;over
 
 <!-- PASS -->
 <section class="pane" id="p-pass">
-  <div class="card"><h2>₹ Day Pass</h2><p>₹<b class="price">1</b> = 1 day of full access. Pay ₹9 → 9 days. Auto-unlocks after payment (no typing needed). If auto-sync fails, use UTR / WhatsApp below.</p>
+  <div class="card"><h2>₹ Day Pass</h2><p>₹<b class="price">1</b> = 1 day of full access. Pay ₹9 → 9 days. Auto-unlocks after payment (no typing needed). If auto-sync fails, use UTR / WhatsApp below.<span class="hx">₹1 = 1 din poora access. ₹9 do → 9 din. Payment ke baad apne aap unlock hota hai, kuch type nahi karna. Auto-sync na chale to UTR / WhatsApp use karo.</span></p>
   <button class="btn gold" onclick="openPass()">Open payment options</button></div>
 </section>
 
@@ -231,16 +232,17 @@ pre{white-space:pre-wrap;background:#0b1426;padding:10px;border-radius:10px;over
 <div class="modal" id="mPass"><div class="card">
   <h3>₹ Day Pass — ₹<span class="price">1</span>/day</h3>
   <div id="payStatus" class="exp">Login with your mobile on Home first.</div>
+  <p class="small hx">Pehle din chuno, phir Cashfree se pay karo. Payment ke baad yeh page khud check karke unlock karega. Na ho to UTR daalo ya WhatsApp par screenshot bhejo.</p>
   <label>Days</label><div class="row"><input id="pDays" type="number" min="1" max="365" value="1"><b style="flex:0 0 auto">= ₹<span id="pAmt">1</span></b></div>
   <button class="btn gold" style="width:100%" onclick="payCashfree()">Pay via Cashfree (auto-verify)</button>
   <div id="cfFormRow" style="display:none;margin-top:8px"><a class="btn alt" style="display:block;text-align:center;text-decoration:none" id="cfFormLink" href="https://payments.cashfree.com/forms/REALWEALTH" target="_blank" rel="noopener">Pay via Cashfree Payment Form (REALWEALTH) ↗</a></div>
   <div id="upiRow" class="small mut" style="margin-top:8px;display:none">UPI: <b id="upiId"></b></div>
-  <details style="margin-top:12px"><summary>Auto-sync not working? Manual UTR / WhatsApp</summary>
+  <details style="margin-top:12px"><summary>Auto-sync not working? Manual UTR / WhatsApp <span class="hx">Auto-sync nahi chala? UTR daalo / WhatsApp karo</span></summary>
     <label>UTR / Reference ID</label><input id="pUtr" maxlength="22">
     <label>Amount paid (₹)</label><input id="pPaid" type="number" min="1">
     <div class="row"><button class="btn" onclick="submitUtr()">Submit UTR</button><a class="btn alt" id="waLink" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Send screenshot on WhatsApp</a></div>
   </details>
-  <details><summary>Have a VIP code?</summary><div class="row"><input id="pVip" maxlength="16"><button class="btn" onclick="redeemVip()">Redeem</button></div></details>
+  <details><summary>Have a VIP code? <span class="hx">VIP code hai?</span></summary><div class="row"><input id="pVip" maxlength="16"><button class="btn" onclick="redeemVip()">Redeem</button></div></details>
   <div class="mfoot"><button class="btn alt" onclick="closeM('mPass')">← Back</button><button class="btn alt sm" onclick="syncNow(true)">Check payment now</button></div>
 </div></div>
 
@@ -506,7 +508,271 @@ TF: [
 LIST: {2:'section 2(g) ki "message" definition',19:'section 19 (standards ke subjects)',21:'section 21 (national security measures)',25:'section 25 (Digital Bharat Nidhi ke objectives)',32:'section 32(3) (civil penalty ke factors)',10:'section 10(b) ("public entity" ka matlab)',20:'section 20(2) (interception/suspension ke grounds)',22:'section 22(3) (Critical Telecommunication Infrastructure ka impact test)',47:'section 47 ("amateur services" ke purposes)',3:'section 3(1) (jin kaamon me authorisation chahiye)',11:'section 11(2) (public property par allowed kaam)'},
 UI: { home: 'Home / Ghar', play: 'Play / Khelo', pass: 'Day Pass', updates: 'Updates', legal: 'Legal & Privacy / Kanooni', admin: 'Admin', back: 'Back / Peeche', start: 'Start Playing / Khelna shuru karo', buy: 'Get Day Pass / Day Pass lo', login: 'Visitor login', name: 'Name / Naam', phone: 'Mobile (10 digits / 10 ank)', address: 'Address / Pata', loginBtn: 'Login karo', access: 'Your access / Aapka access', stats: 'Your stats / Aapke stats', next: 'Next / Agla', quit: 'Quit / Band karo', consent: 'I consent / Main sahmati deta/deti hoon: mera naam, mobile aur pata sirf login, pass aur support ke liye use ho (Privacy Policy, DPDP Act, 2023). Consent kabhi bhi wapas le sakte hain.' }
 };
-if (typeof module !== 'undefined') module.exports = HG;
+if (typeof module !== 'undefined') { global.HG = HG; require('./hinglish-opts.js'); module.exports = HG; }
+
+/* Hinglish for answer options (English option text → Hinglish). Official section headings, Act names,
+   dates and one-word legal terms are intentionally left in English. */
+HG.O = {
+'The whole of India, and to offences/contraventions outside India as provided in the Act':'Poora India, aur Act ke hisaab se India ke bahar ke offences/contraventions',
+'The whole of India except Jammu and Kashmir':'Jammu-Kashmir ko chhodkar poora India',
+'Only Union territories':'Sirf Union territories',
+'Only the territory of India, with no extra-territorial application':'Sirf India ka territory, bahar koi application nahi',
+'Parliament, by resolution':'Parliament, resolution dwara',
+'The President, by ordinance':'President, ordinance dwara',
+'The Central Government, by notification':'Central Government, notification dwara',
+'Only with consent of the States':'Sirf States ki sahmati se',
+'Yes, different dates may be appointed for different provisions':'Haan, alag provisions ke liye alag dates ho sakti hain',
+'Only for Chapter on offences':'Sirf offences wale Chapter ke liye',
+'No, the whole Act commences on one date':'Nahi, poora Act ek hi date se lagu hota hai',
+'All of: providing telecom services, establishing/maintaining networks, and possessing radio equipment':'Teeno: telecom services dena, networks banana/chalana, aur radio equipment rakhna',
+'Only providing telecommunication services':'Sirf telecom services dena',
+'Only possessing radio equipment':'Sirf radio equipment rakhna',
+'Only use of spectrum by auction':'Sirf auction wale spectrum ka use',
+'Electricity supply':'Bijli supply',
+'Without any artificial guide':'Bina kisi artificial guide ke',
+'Only by satellite':'Sirf satellite se',
+'Through copper wire':'Copper wire ke zariye',
+'Through optical fibre only':'Sirf optical fibre ke zariye',
+'The range of frequencies of Hertzian or radio waves':'Hertzian ya radio waves ki frequencies ki range',
+'Only frequencies auctioned by Government':'Sirf Government dwara auction ki gayi frequencies',
+'Any optical fibre bandwidth':'Koi bhi optical fibre bandwidth',
+'Licensed bands of TRAI':'TRAI ke licensed bands',
+'Wire only':'Sirf wire','Satellite only':'Sirf satellite','Radio only':'Sirf radio',
+'Wire, radio, optical or other electro-magnetic systems':'Wire, radio, optical ya doosre electro-magnetic systems',
+'Only radio stations':'Sirf radio stations','Only hardware':'Sirf hardware','Only user handsets':'Sirf user ke handsets',
+'Software and intelligence integral to such equipment':'Equipment ka hissa bana software aur intelligence',
+'Only networks owned by Government':'Sirf Government ke networks','Only terrestrial networks':'Sirf terrestrial networks','Only satellite networks':'Sirf satellite networks',
+'Terrestrial, satellite or submarine networks or a combination':'Terrestrial, satellite ya submarine networks ya inka combination',
+'Only services listed in a Schedule':'Sirf Schedule me listed services','Any service for telecommunication':'Telecommunication ke liye koi bhi service',
+'Only internet access':'Sirf internet access','Only voice telephony':'Sirf voice calling',
+'A company':'Ek company','A legal person':'Ek legal person','A foreigner':'Ek videshi',
+'A person providing such telecommunication service or network':'Woh person jo khud telecom service ya network de raha hai',
+'The Central Government for use of spectrum':'Central Government, spectrum ke use ke liye',
+'ITU directly':'Seedhe ITU','The Wireless Planning Commission of States':'States ka Wireless Planning Commission',
+'Only an IP address':'Sirf IP address','Only a mobile subscriber':'Sirf mobile subscriber','Only a SIM card':'Sirf SIM card',
+'A user, service, network, network element, equipment or authorised entity':'User, service, network, network element, equipment ya authorised entity',
+'Only provide services':'Sirf services dena','Only possess radio equipment':'Sirf radio equipment rakhna','Only operate satellite networks':'Sirf satellite network chalana',
+'Provide services, establish/operate/maintain/expand networks, or possess radio equipment':'Services dena, network banana/chalana/maintain/expand karna, ya radio equipment rakhna',
+'The Central Government determines it is necessary in the public interest':'Central Government tay kare ki public interest me zaroori hai',
+'A State Government requests it':'State Government maange','TRAI recommends it':'TRAI recommend kare','The applicant is a company':'Applicant company ho',
+'Lapse immediately':'Turant khatam','Continue under the 2023 Act unless otherwise notified':'2023 Act ke under jaari rahengi, jab tak alag notification na ho',
+'Must be re-applied within 90 days':'90 din me dobara apply karna hoga','Lapse after one year':'1 saal baad khatam',
+'Ten years':'10 saal','One year':'1 saal','Three years':'3 saal','Two years':'2 saal','Five years':'5 saal',
+'Five years (or migrate to the new authorisation)':'5 saal (ya nayi authorisation me migrate)',
+'Must migrate within one year':'1 saal me migrate karna zaroori',
+'May continue for its specified duration or migrate to the new authorisation':'Apni tay avadhi tak chal sakta hai ya nayi authorisation me migrate kar sakta hai',
+'Ends on the appointed day':'Appointed day par khatam','Continues for five years only':'Sirf 5 saal chalega',
+'Self-declaration':'Khud ki ghoshna (self-declaration)','Paper forms only':'Sirf paper forms',
+'Verifiable biometric based identification':'Verify ho sakne wali biometric pehchaan',
+'Approved by Parliament':'Parliament se approved','Registered in India as companies':'India me company ke roop me registered','Members of the UN only':'Sirf UN members',
+'Recognised by the Central Government':'Central Government dwara recognised',
+'Only the Companies Act':'Sirf Companies Act','Only TRAI regulations':'Sirf TRAI regulations','No conditions at all':'Koi condition nahi',
+'Terms and conditions, incl. fees, applicable to the original authorised entity and other prescribed terms':'Original authorised entity par lagu terms, fees samet, aur baaki prescribed terms',
+'Custodian for ITU':'ITU ki custodian','Trustee for States':'States ki trustee','Owner on behalf of the people':'Logon ki taraf se owner','Licensee of TRAI':'TRAI ki licensee',
+'Administrative process':'Administrative process (bina auction)','First-come-first-served':'Pehle aao pehle pao',
+'Assignment of spectrum without holding an auction':'Bina auction ke spectrum assign karna','A bid process':'Boli (bid) ki prakriya',
+'Assignment through courts':'Courts ke zariye assignment','Assignment by TRAI':'TRAI dwara assignment',
+'A bid process for assignment of spectrum':'Spectrum assign karne ke liye boli (bid) ki prakriya','Assignment without bidding':'Bina boli ke assignment',
+'Negotiated sale':'Baat-cheet se bikri','Assignment by TDSAT':'TDSAT dwara assignment',
+'Increase government revenue only':'Sirf sarkari kamai badhane ke liye',
+'Serve public interest, perform government function, or where auction is not preferred for technical/economic reasons':'Public interest, government function, ya jab technical/economic kaaran se auction theek na ho',
+'Comply with TRAI orders only':'Sirf TRAI orders maanne ke liye','Favour incumbent operators':'Purane operators ko fayda dene ke liye',
+'Laid before each House of Parliament':'Parliament ke dono Houses me rakhna','Approved by the President':'President se approved','Approved by TRAI':'TRAI se approved',
+'Published only on DoT website':'Sirf DoT website par publish',
+'Five years from the appointed day or till its expiry, whichever is earlier':'Appointed day se 5 saal ya expiry tak — jo pehle ho',
+'Its original term regardless':'Har haal me apni original avadhi','Is converted to administrative assignment':'Administrative assignment me badal jata hai',
+'Must be re-auctioned':'Dobara auction karna hoga','Lapses after five years':'5 saal baad khatam',
+'Continues valid on the terms on which it was assigned':'Jin terms par assign hua tha unhi par valid rahega',
+'An assignment from the Central Government':'Central Government se assignment','No permission':'Koi permission nahi','A TRAI licence':'TRAI licence','State permission':'State ki permission',
+'Sale of spectrum':'Spectrum ki bikri','Sharing of spectrum':'Spectrum sharing','Repurposing for a different use':'Alag use ke liye repurpose karna',
+'Rearrangement of a frequency range':'Frequency range ko dobara arrange karna','Refund of spectrum fees':'Spectrum fees ka refund',
+'Repurposing a frequency range for a use other than that of the existing assignee':'Frequency range ko maujooda assignee ke use se alag use ke liye repurpose karna',
+'Leasing spectrum':'Spectrum lease karna','Rearranging a frequency range':'Frequency range rearrange karna',
+'Flexible, liberalised and technologically neutral':'Flexible, liberalised aur technology-neutral',
+'Restricted to 5G only':'Sirf 5G tak seemit','Free of all charges':'Bilkul muft','Exclusive and technology-specific':'Exclusive aur ek technology tak seemit',
+'It is for defence use':'Defence use ke liye ho','The primary assignee is paid':'Primary assignee ko paise milen',
+'It causes no harmful interference to the primary assignee':'Primary assignee ko koi harmful interference na ho','TRAI approves':'TRAI approve kare',
+'Obtain TDSAT approval':'TDSAT ki approval le','Auction it first':'Pehle uska auction kare',
+'Give the assignee a reasonable opportunity of being heard':'Assignee ko sunwai ka uchit mauka de','Obtain Parliament approval':'Parliament ki approval le',
+'Sharing, trading, leasing and surrender':'Sharing, trading, leasing aur surrender','Only surrender':'Sirf surrender','None of these':'Inme se koi nahi','Only sharing':'Sirf sharing',
+'Notification of the Central Government':'Central Government ki notification','Order of TDSAT':'TDSAT ka order','Parliament resolution':'Parliament resolution',
+'Not refundable':'Refund nahi hogi','Fully refundable':'Poori refund','Refundable pro rata':'Hisaab se (pro rata) refund','Refundable on TRAI order':'TRAI order par refund',
+'Only revoked':'Sirf revoke','Suspended, curtailed, revoked or varied':'Suspend, curtail, revoke ya vary ho',
+'Only suspended for over a year':'Sirf 1 saal se zyada suspend','Only surrendered voluntarily':'Sirf apni marzi se surrender',
+'Only tower companies registered with TRAI':'Sirf TRAI me registered tower companies',
+'The Central Government or any authorised entity, including contractors, agents, successors or assignees':'Central Government ya koi authorised entity, contractors, agents, successors ya assignees samet',
+'Only State Governments':'Sirf State Governments','Only private telecom companies':'Sirf private telecom companies',
+'A local authority':'Local authority (jaise Municipality/Panchayat)','A private housing society':'Private housing society','A foreign company':'Videshi company','A sole proprietor':'Akela maalik (sole proprietor)',
+'Movable or immovable property, including machinery, of a public entity':'Public entity ki chal ya achal sampatti, machinery samet',
+'Only buildings':'Sirf buildings','Only roads':'Sirf sadkein','Only land':'Sirf zameen',
+'The public entity owning/controlling the property':'Property ki maalik/control wali public entity',
+'Communicated orally':'Zubani batana','Final and without reasons':'Final aur bina reason',
+'Based on reasonable grounds recorded in writing':'Likhe hue reasonable grounds par',
+'Restore the property or pay compensation as mutually agreed':'Property theek kare ya aapsi sahmati se compensation de',
+'Surrender its authorisation':'Apni authorisation surrender kare','Pay fine to TRAI':'TRAI ko fine de','Pay ₹50 lakh':'₹50 lakh de',
+'Shall not exceed the amount prescribed':'Prescribed amount se zyada nahi hoga','Are fixed by TRAI':'TRAI tay karta hai','Are decided by District Judge only':'Sirf District Judge tay karta hai','Are unlimited':'Koi seema nahi',
+'Compulsory acquisition':'Zabardasti acquisition','An agreement with consideration as mutually agreed':'Aapsi tay consideration wala agreement','Police permission':'Police ki permission','TRAI order':'TRAI ka order',
+'The Central Government, itself or through a designated authority':'Central Government, khud ya designated authority ke zariye',
+'The facility provider itself':'Khud facility provider','The local police':'Local police',
+'In a non-discriminatory manner and, as far as practicable, non-exclusively':'Bina bhedbhav ke aur jahan tak ho sake non-exclusive',
+'Exclusively to one operator':'Sirf ek operator ko','Only to government operators':'Sirf sarkari operators ko','By auction':'Auction se',
+'Not considered part of that property, including for property tax':'Property ka hissa nahi maana jata, property tax ke liye bhi',
+'Part of the property':'Property ka hissa',"Subject to the property's mortgage":'Property ke mortgage ke adheen','Owned by the landowner':'Zameen maalik ka',
+'Claims, encumbrances or liquidation relating to that property':'Us property se jude claims, encumbrances ya liquidation',
+'Any regulation':'Koi bhi regulation','With TRAI approval':'TRAI approval se','On a complaint by any resident':'Kisi bhi nivasi ki shikayat par','Whenever property tax is unpaid':'Jab bhi property tax baaki ho',
+'With permission of an officer authorised by the Central Government, or in natural disaster/public emergency':'Central Government ke authorised officer ki permission se, ya natural disaster/public emergency me',
+'Ownership':'Maalikana haq','Leasehold of 99 years':'99 saal ki lease',
+'Only the right to use the property as provided under section 11 or 12':'Sirf section 11 ya 12 ke hisaab se property use karne ka right',
+'Easement by prescription':'Lambe use se mila easement',
+'Open access basis':'Open access (sabke liye khula)','First-come basis only for PSUs':'Sirf PSUs ke liye pehle aao basis','Exclusive basis':'Exclusive basis','Auction basis':'Auction basis',
+'The High Court directly':'Seedhe High Court','Subject to civil suit':'Civil suit ke adheen','Appealable to TRAI':'TRAI me appeal ho sakti hai','Appealable to TDSAT':'TDSAT me appeal ho sakti hai','Final':'Final (antim)',
+'Pay a security deposit':'Security deposit de','Inform TRAI only':'Sirf TRAI ko bataye',
+'Give prior notice to the facility provider, Central Government or notified authority':'Facility provider, Central Government ya notified authority ko pehle notice de',
+'Obtain a court order':'Court order le','Deemed compliance with section 17(1)':'Section 17(1) ka palan maana jayega','An offence':'Ek offence','Invalid':'Invalid','Required to be approved by DM':'DM ki approval zaroori',
+'Six months':'6 mahine','Not exceeding one month':'1 mahine se zyada nahi','Indefinitely':'Hamesha ke liye',
+'The District Magistrate or other notified authority':'District Magistrate ya koi notified authority',
+'Advisory only':'Sirf salah','Appealable to the AO':'AO me appeal ho sakti hai','Not at all':'Bilkul nahi','Through TRAI':'TRAI ke zariye',
+'By suit, from the person who received it':'Suit dwara, jisne paise liye usse','Through the AO':'AO ke zariye',
+'BIS only':'Sirf BIS','Regulations notified by TRAI':'TRAI ki notified regulations','State laws':'State laws','Income tax':'Income tax','Broadcasting content':'Broadcasting content',
+'Encryption and data processing in telecommunication':'Telecom me encryption aur data processing','Electricity tariffs':'Bijli ke rate',
+'Any police officer':'Koi bhi police officer','Central Government, State Government or a specially authorised officer':'Central Government, State Government ya specially authorised officer',
+'Price rise':'Mehngai','Disaster management':'Aapda prabandhan (disaster management)','Election campaigns':'Chunav prachar','Sporting events':'Khel aayojan',
+'Blocked':'Block','Stored for a year':'1 saal store','Charged double':'Double charge','Routed on priority':'Priority par route',
+'Recorded in writing':'Likhit me record','Published in newspapers':'Akhbaar me publish',
+'Public order':'Public order (lok vyavastha)','Friendly relations with foreign States':'Videshi States se dostana sambandh','Sovereignty and integrity of India':'India ki sovereignty aur integrity',
+'Commercial interest of an authorised entity':'Authorised entity ka vyaparik fayda','TRAI permits':'TRAI permit kare','Never, under any circumstances':'Kabhi nahi, kisi bhi haal me',
+'Their transmission has been prohibited under section 20(2)(a)':'Unka transmission section 20(2)(a) me prohibit kiya gaya ho','The editor consents':'Editor sahmat ho',
+'Merger of operators':'Operators ka merger','Suspension of telecommunication services':'Telecom services ka suspension','Auction of spectrum':'Spectrum ka auction','Refund of fees':'Fees ka refund',
+'Any District Magistrate':'Koi bhi District Magistrate','Trusted sources':'Bharosemand (trusted) sources','Lowest bidders':'Sabse kam boli wale','PSUs only':'Sirf PSUs','Domestic manufacturers only':'Sirf desi manufacturers',
+'Elections':'Chunav','Budget session':'Budget session','Monsoon':'Monsoon','War':'Yuddh (war)',
+'Type, routing, duration or time of a telecommunication':'Telecommunication ka type, routing, duration ya time','Content of messages only':'Sirf messages ka content',
+'Aadhaar number':'Aadhaar number','Bank account details':'Bank account details','TRAI functioning':'TRAI ka kaam-kaaj','Stock markets only':'Sirf stock market','Company profits':'Company ka munafa',
+'National security, economy, public health or safety':'National security, economy, public health ya safety',
+'Court order':'Court order','State notification':'State notification','Notification of the Central Government in the Official Gazette':'Official Gazette me Central Government ki notification',
+'Pay extra fees':'Extra fees de','Stop all services':'Saari services band kare','Merge with another entity':'Doosri entity me merge ho','Transmit specific messages in the public interest':'Public interest me specific messages bheje',
+'Lapses to Consolidated Fund':'Consolidated Fund me lapse','Is transferred to States':'States ko transfer','Is refunded to operators':'Operators ko refund','Does not lapse':'Lapse nahi hota',
+'Refunded':'Refund','Paid to TRAI':'TRAI ko diya','Waived':'Maaf','Deemed amounts payable towards Digital Bharat Nidhi':'Digital Bharat Nidhi ke liye payable maane jayenge',
+'Support research and development of telecom technologies':'Telecom technologies ke research aur development ko support','Subsidise electricity':'Bijli par subsidy','Pay salaries of DoT staff':'DoT staff ki salary','Fund election campaigns':'Chunav prachar ka kharcha',
+'Underserved rural, remote and urban areas':'Kam suvidha wale gramin, door-daraz aur shehri ilaake','Only rural areas':'Sirf gramin ilaake','Only metro cities':'Sirf metro shehar','Only border areas':'Sirf border ilaake',
+'By the Comptroller and Auditor General':'CAG dwara','By TRAI':'TRAI dwara','By State Governments':'State Governments dwara','In the manner prescribed by rules':'Rules me prescribed tareeke se',
+'A live testing environment for new products/services on a limited set of users for a specified period':'Naye products/services ki live testing, limited users par, tay samay ke liye',
+'A court-annexed mediation':'Court se judi mediation','A spectrum auction':'Spectrum auction','A penalty proceeding':'Penalty ki karyavahi',
+'Innovation and technological development in telecommunication':'Telecom me innovation aur technology vikas','Spectrum hoarding':'Spectrum jamakhori','Interception':'Interception','Tax collection':'Tax vasooli',
+'Offers, advertises or promotes goods, services, property, business, employment or investment opportunity':'Goods, services, property, business, naukri ya investment ka offer/advertise/promote kare',
+'Is an emergency alert':'Emergency alert ho','Contains personal greetings':'Personal shubhkamnayein ho','Is sent by Government':'Government ne bheja ho',
+'Not real or unlawful to acquire':'Asli na ho ya lena gair-kanooni ho','Free only':'Sirf free','Lawful only':'Sirf kanooni','Real only':'Sirf asli',
+'A call centre in every district':'Har district me call centre','A physical complaint box only':'Sirf shikayat peti','A court':'Ek court',
+'An online mechanism for registering and redressing user grievances':'User shikayatein darj karne aur suljhane ka online system',
+'To pay advance tariff':'Advance tariff dena','To renew SIM annually':'Har saal SIM renew karna','To install a specific app':'Koi khaas app install karna',
+'Not to furnish false particulars or impersonate while establishing identity':'Pehchaan dete waqt galat jaankari na dena ya kisi aur ka roop na dharna',
+'Two operators only':'Sirf do operators','Tower companies and landowners':'Tower companies aur zameen maalik','Government and TRAI':'Government aur TRAI',
+'Users and authorised entities providing telecom services':'Users aur telecom services dene wali authorised entities',
+'Only for public sector operators':'Sirf sarkari operators ke liye','Only on TRAI direction':'Sirf TRAI ke direction par','Optional':'Optional (marzi par)',
+'Mandatory for every authorised entity providing telecom services':'Telecom services dene wali har authorised entity ke liye zaroori',
+"The Central Government, after the AO's recommendation":'Central Government, AO ki recommendation ke baad','TRAI so recommends':'TRAI recommend kare','A year passes':'1 saal beet jaye','The entity pays double fees':'Entity double fees de',
+'The substantial violation is remedied to the satisfaction of the Central Government':'Bada violation Central Government ki santushti tak theek ho jaye',
+'Market share of the entity':'Entity ka market share','Revenue loss caused to the Central Government':'Central Government ko hua revenue nuksaan','Number of employees':'Employees ki sankhya','Political affiliation':'Rajnitik judaav',
+'Only police report':'Sirf police report','A complaint or suo motu':'Complaint par ya khud se (suo motu)','Only court direction':'Sirf court direction','Only TRAI reference':'Sirf TRAI reference',
+'Only completed contraventions':'Sirf poore hue contraventions','Only companies':'Sirf companies','Only foreign entities':'Sirf videshi entities',
+'Abetment, attempt or conspiracy to commit such contravention as well':'Aise contravention ke abetment, attempt ya conspiracy par bhi',
+'A bar on proceedings under the Chapter':'Chapter ki proceedings par rok','A conviction':'Doshsiddhi (conviction)','An admission requiring maximum penalty':'Maximum penalty wala sweekar','A licence suspension':'Licence suspension',
+'An admission of guilt for prosecution':'Prosecution ke liye gunah ka sweekar','A mitigation measure for determining civil penalty':'Civil penalty tay karne me mitigation (rahat) measure','Irrelevant':'Bekaar','A complete bar on proceedings':'Proceedings par poori rok',
+'Immediately arrest officers':'Officers ko turant giraftaar kare','Proceed to impose civil penalties after a reasonable opportunity of hearing':'Sunwai ka uchit mauka dekar civil penalties lagaye','Refer to Supreme Court':'Supreme Court bheje','Cancel spectrum without hearing':'Bina sunwai spectrum cancel kare',
+'Publicise the voluntary undertaking':'Voluntary undertaking ko publicise karna','Withdraw appeals in other courts':'Doosri courts se appeals wapas lena','Transfer shares to Government':'Government ko shares dena','Pay bribe':'Rishwat dena',
+'Held in open court only':'Sirf open court me','Confidential and offline':'Gupt aur offline','Digital by design':'Shuru se digital (digital by design)','Paper-based':'Kagaz par',
+'A criminal court':'Criminal court','A civil court':'Civil court','A decree of a civil court':'Civil court ki decree','An arbitral award':'Arbitral award','A TRAI direction':'TRAI direction','A criminal sentence':'Criminal saza',
+'A civil court having jurisdiction':'Jurisdiction wali civil court','Supreme Court only':'Sirf Supreme Court',
+'Civil courts on matters the AO, DAC, Central Government or TDSAT are empowered to determine':'Civil courts ki, un matters par jo AO, DAC, Central Government ya TDSAT tay kar sakte hain',
+'Criminal courts':'Criminal courts','Consumer commissions entirely':'Consumer commissions ki poori tarah','High Courts under Article 226':'Article 226 me High Courts ki',
+'Non-cognizable and bailable':'Non-cognizable aur bailable (zamaanati)','Cognizable and bailable':'Cognizable aur bailable (zamaanati)','Cognizable and non-bailable':'Cognizable aur non-bailable (gair-zamaanati)','Compoundable':'Compoundable (samjhauta yogya)',
+'Chief Metropolitan Magistrate or Chief Judicial Magistrate of first class':'Chief Metropolitan Magistrate ya first class Chief Judicial Magistrate',
+'High Court only':'Sirf High Court','Judicial Magistrate second class':'Second class Judicial Magistrate','Sessions Court only':'Sirf Sessions Court','Death penalty':'Maut ki saza',
+'Fine up to ₹2 crore':'₹2 crore tak fine','Compensation for damage and fine up to ₹50 lakh':'Nuksaan ka compensation aur ₹50 lakh tak fine','Imprisonment up to 3 years':'3 saal tak jail',
+'Only billing data':'Sirf billing data','Only Aadhaar data':'Sirf Aadhaar data','Only content of calls':'Sirf calls ka content',
+'Call data records, IP data records, traffic data and subscriber data records':'Call data records, IP data records, traffic data aur subscriber data records',
+'Deport the person':'Person ko desh se nikale','Cancel his passport':'Passport cancel kare','Confiscate all property':'Saari property zabt kare',
+'Suspend or terminate the telecommunication service of such person':'Us person ki telecom service suspend ya band kare',
+'The punishment provided for the offence':'Us offence ke liye tay saza','Fine only':'Sirf fine','No punishment':'Koi saza nahi','Half the punishment':'Aadhi saza',
+'Only vehicles':'Sirf vehicles','Only offices of operators':'Sirf operators ke offices','Any building, vehicle, vessel, aircraft or place':'Koi bhi building, vehicle, vessel, aircraft ya jagah',
+'Any constable':'Koi bhi constable','Any user':'Koi bhi user','An officer authorised by the Central Government':'Central Government dwara authorised officer',
+'Marketing research':'Marketing research','Tax refunds':'Tax refunds','Pending or apprehended civil or criminal proceedings':'Chal rahi ya sambhavit civil/criminal proceedings',
+'A police inspector':'Police inspector','Specially authorised in writing by the Central Government':'Central Government dwara likhit me specially authorised','A TRAI official':'TRAI ka adhikari',
+'Shareholders':'Shareholders','Foreign governments':'Videshi sarkarein','Lenders financing such entities':'Un entities ko loan dene wale lenders','Consumers':'Consumers',
+'Solely with a personal aim and without any pecuniary interest':'Sirf personal maksad se, bina kisi paise ke laabh ke','For profit':'Munafe ke liye','For defence purposes':'Defence ke liye','For commercial broadcasting':'Commercial broadcasting ke liye',
+'Conduct of examinations':'Exam lekar','Payment alone':'Sirf payment se',
+'Freely allowed':'Poori chhoot','Allowed for private schools':'Private schools ke liye allowed','Allowed for any business':'Kisi bhi business ke liye allowed',
+'Prohibited unless permitted by the Central Government or authorised authority':'Mana hai, jab tak Central Government ya authorised authority permit na kare',
+'Subject to TRAI waiver':'TRAI ki maafi ke adheen','In lieu of all other liabilities':'Baaki saari liabilities ke badle',
+'In addition to, and not in derogation of, liability for compensation or fees':'Compensation ya fees ki liability ke alawa, usko kam kiye bina','A bar on civil suits':'Civil suits par rok',
+'A UN body':'UN body','Any foreign network':'Koi bhi videshi network','A telecom service provided in India, or equipment or network located in India':'India me di gayi telecom service, ya India me located equipment/network','An Indian citizen only':'Sirf Indian citizen',
+'Only TRAI':'Sirf TRAI','Only operators':'Sirf operators','Only users':'Sirf users',
+'Central Government, State Government, any authority under the Act and persons acting on their behalf':'Central Government, State Government, Act ki koi authority aur unki taraf se kaam karne wale',
+'State law prevails':'State law chalega','The provisions of the Telecommunications Act, 2023 prevail to the extent of conflict':'Conflict ki had tak Telecommunications Act, 2023 chalega','The matter goes to Parliament':'Maamla Parliament jayega','The other law prevails':'Doosra law chalega',
+'Manual':'Manual (haath se)','By TRAI only':'Sirf TRAI dwara','Decentralised to States':'States ko saunpa gaya',
+'TRAI requests':'TRAI request kare','The user demands':'User maange','The police request':'Police request kare','The Court or a Judge so orders for special cause':'Court ya Judge vishesh kaaran se order de',
+'UNCLOS only':'Sirf UNCLOS','The condition of previous publication':'Pehle publish karne (previous publication) ki condition','Consent of States':'States ki sahmati','Approval of TRAI':'TRAI ki approval','Approval of the President':'President ki approval',
+'Thirty days':'30 din','Ninety days':'90 din','Sixty days':'60 din','Fourteen days':'14 din','Seven days':'7 din','Fifteen days':'15 din',
+'As if enacted in the Act, from the date of notification unless otherwise directed':'Jaise Act me hi likha ho, notification ki date se (jab tak alag na kaha jaye)',
+'Only after Parliament approval':'Sirf Parliament approval ke baad','After one year':'1 saal baad','Three years from commencement of the Act':'Act lagu hone se 3 saal',
+'Published only online':'Sirf online publish','Approved by Supreme Court':'Supreme Court se approved',
+'Secretary to the Government of India or equivalent':'Government of India me Secretary ya uske barabar','Additional Secretary to the Government of India or equivalent':'Government of India me Additional Secretary ya uske barabar',
+'Predatory pricing harmful to competition':'Competition ko nuksaan dene wali predatory (bahut kam) pricing','Paying licence fee':'Licence fee dena','Spectrum auctions':'Spectrum auctions','Filing appeals':'Appeal file karna',
+'Only the Indian Telegraph Act, 1885':'Sirf Indian Telegraph Act, 1885','Void':'Shoonya (void)','Valid only for one year':'Sirf 1 saal valid','Deemed to have been granted under the 2023 Act':'2023 Act ke under diye gaye maane jayenge','Required to be re-issued':'Dobara issue karna hoga',
+'They relate to matters provided in the Act and are not inconsistent, until superseded':'Act ke matters se jude hon aur inconsistent na hon — supersede hone tak','Parliament re-enacts them':'Parliament dobara banaye',
+'Land acquisition generally':'Aam taur par land acquisition','Income tax assessments':'Income tax assessments','Assignment of spectrum, telecom services, networks or infrastructure':'Spectrum assignment, telecom services, networks ya infrastructure',
+// Section-56 rule heads
+'verifiable biometric based identification of customers':'customers ki verifiable biometric pehchaan','form, manner and fees of appeal to Designated Appeals Committee':'Designated Appeals Committee me appeal ka form, tareeka aur fees',
+'terms of security interest for lenders':'lenders ke liye security interest ki terms','terms and conditions, including fees, for obtaining authorisation':'authorisation lene ki terms aur fees','manner of exemption from authorisation':'authorisation se exemption ka tareeka',
+'certificates to operate radio on vessels or aircraft':'vessels/aircraft par radio chalane ke certificates','sharing, trading, leasing and surrender of spectrum':'spectrum ki sharing, trading, leasing aur surrender','manner and duration of Regulatory Sandbox':'Regulatory Sandbox ka tareeka aur avadhi',
+'procedure and manner for giving prior notice to facility provider':'facility provider ko pehle notice dene ki procedure','procedure for facility provider to enter and survey private property':'facility provider ke private property me ghusne aur survey ki procedure',
+'terms for the entity emerging from merger, demerger or acquisition':'merger/demerger/acquisition se bani entity ki terms','terms and conditions for migration of old licences':'purane licences ke migration ki terms','measures for protection of users':'users ki suraksha ke upaay',
+'manner of exemptions for assignment of spectrum':'spectrum assignment se exemption ka tareeka','online registration and redressal of user grievances':'user shikayaton ka online registration aur samadhan',
+'terms and conditions for assignment of spectrum incl. pricing methodology':'spectrum assignment ki terms, pricing methodology samet','certification and examination of amateur station operators':'amateur station operators ka certification aur exam',
+'allotment of telecommunication identifiers':'telecommunication identifiers ka allotment','participation in the online dispute resolution mechanism':'online dispute resolution me participation','duration and manner of action in public emergency':'public emergency me action ki avadhi aur tareeka',
+'procedure and safeguards for interception/suspension in public emergency':'public emergency me interception/suspension ki procedure aur safeguards','form, manner and fees of complaint to Adjudicating Officer':'Adjudicating Officer ko complaint ka form, tareeka aur fees',
+'techno-legal measures for functioning of AO and DAC':'AO aur DAC ke kaam ke techno-legal upaay','re-farming and harmonisation':'re-farming aur harmonisation','flexible, liberalised and technologically neutral use of spectrum':'spectrum ka flexible, liberalised, technology-neutral use',
+'optimal utilisation of spectrum (secondary assignment)':'spectrum ka behtar use (secondary assignment)','standards and security practices for Critical Telecommunication Infrastructure':'Critical Telecommunication Infrastructure ke standards aur security practices','period of unutilised spectrum':'bina use ke spectrum ki avadhi',
+'measures to protect cyber security of networks':'networks ki cyber security ke upaay','timeline and compensation cap for right of way in public property':'public property par right of way ki timeline aur compensation ki seema','timeline for facility provider to respond to the notice':'notice ka jawab dene ki facility provider ki timeline',
+'charges and compensation where Central Government determines right of way':'jab Central Government right of way tay kare tab charges aur compensation','administration of Digital Bharat Nidhi':'Digital Bharat Nidhi ka administration','open access to common ducts and cable corridors':'common ducts aur cable corridors ka open access','manner of inquiry by the Adjudicating Officer':'Adjudicating Officer ki inquiry ka tareeka',
+// Section-2 meanings
+'a series of digits, characters and symbols used to identify uniquely a user, service, network, network element, equipment or authorised entity':'digits, characters aur symbols ki series jo user, service, network, equipment ya authorised entity ko uniquely pehchane',
+'a notification published in the Official Gazette':'Official Gazette me chhapi notification','telecommunication equipment used or capable of use for telecommunication by means of Hertzian or radio waves':'Hertzian ya radio waves se telecom ke liye use hone wala equipment',
+'such date as the Central Government may, by notification, appoint under section 1(3)':'woh date jo Central Government section 1(3) me notification se tay kare','the permission for a radio station to use a radio frequency or radio frequency channel under specified conditions':'radio station ko tay conditions par radio frequency/channel use karne ki permission',
+'includes an individual, any company or association or body of individuals, whether incorporated or not':'vyakti, company, association ya logon ka samooh — registered ho ya nahi',
+'any sign, signal, writing, text, image, sound, video, data stream, intelligence or information sent through telecommunication':'telecom se bheja gaya koi bhi sign, signal, likhawat, text, image, awaaz, video, data stream ya jaankari',
+'a person holding an authorisation under section 3':'section 3 me authorisation rakhne wala person','a person holding an assignment of a radio frequency or radio frequency channel under section 4':'section 4 me radio frequency/channel ka assignment rakhne wala person',
+'a permission granted under the Act for providing telecommunication services, establishing/operating/maintaining/expanding networks, or possessing radio equipment':'Act ke under permission — telecom services, network banane/chalane ya radio equipment rakhne ke liye',
+'prescribed by rules made under the Act':'Act ke rules me tay','a system or series of systems of telecommunication equipment or infrastructure, including terrestrial, satellite or submarine networks, used for providing telecommunication services':'telecom services ke liye equipment/infrastructure ka system — terrestrial, satellite ya submarine networks samet',
+'telecommunication networks notified under section 22(3)':'section 22(3) me notified telecom networks','transmission, emission or reception of any messages, by wire, radio, optical or other electro-magnetic systems':'wire, radio, optical ya electro-magnetic systems se messages bhejna/emit karna/paana',
+'guidelines issued from time to time by the Central Government for the use of the spectrum':'spectrum ke use ke liye Central Government ki samay-samay ki guidelines','a natural or legal person using or requesting a telecommunication service, not including the person providing such service or network':'telecom service use/maangne wala natural ya legal person (service dene wala nahi)',
+'any service for telecommunication':'telecom ke liye koi bhi service','electro-magnetic waves of frequencies propagated in space without any artificial guide':'bina artificial guide ke space me chalne wali electro-magnetic waves','the range of frequencies of Hertzian or radio waves':'Hertzian ya radio waves ki frequencies ki range',
+'any equipment, appliance, instrument, device, radio station, radio equipment, material, apparatus or user equipment used for telecommunication, including integral software':'telecom me use hone wala koi bhi equipment, device, radio station, apparatus ya user equipment, software samet',
+// offences scenario
+'Cognizable and non-bailable, punishable up to 3 years or fine up to ₹50 lakh or both':'Cognizable aur gair-zamaanati; 3 saal tak jail ya ₹50 lakh tak fine ya dono',
+'Cognizable and non-bailable, punishable up to 3 years or fine up to ₹2 crore or both':'Cognizable aur gair-zamaanati; 3 saal tak jail ya ₹2 crore tak fine ya dono',
+'Only a civil contravention under the Third Schedule':'Sirf Third Schedule ka civil contravention','Non-cognizable, fine only up to ₹1 lakh':'Non-cognizable, sirf ₹1 lakh tak fine','Bailable, punishable up to 7 years':'Zamaanati, 7 saal tak jail','Compoundable with fine up to ₹5,000':'₹5,000 tak fine ke saath samjhauta yogya',
+// list items
+'postal parcels':'dak parcels','electricity':'bijli','currency notes':'currency notes','physical goods':'saamaan (physical goods)','writing':'likhawat','sound':'awaaz','information':'jaankari',
+'income tax rates':'income tax ki dar','film content certification':'film content certification','electricity tariffs':'bijli ke rate','land revenue':'lagaan (land revenue)',
+'manufacture, import, distribution and sale of telecommunication equipment':'telecom equipment ka manufacture, import, distribution aur bikri','cyber security for telecommunication services and networks':'telecom services aur networks ki cyber security','encryption and data processing in telecommunication':'telecom me encryption aur data processing',
+'use of telecommunication equipment, services, networks and identifiers':'telecom equipment, services, networks aur identifiers ka use','fixing retail tariffs of operators':'operators ke retail tariff tay karna','deciding individual user grievances':'har user ki shikayat decide karna','appointing TRAI members':'TRAI members appoint karna',
+'standards for manufacture, import and distribution of telecommunication equipment':'telecom equipment ke manufacture, import aur distribution ke standards','refund of licence fees':'licence fees ka refund','standards to be adopted by authorised entities or assignees':'authorised entities ya assignees ke apnane ke standards',
+'procurement only from trusted sources':'sirf trusted sources se kharid','suspension, removal or prohibition of equipment/services from notified countries or persons':'notified deshon/persons ke equipment/services ka suspension, hatana ya ban','taking over control and management of telecommunication services or networks':'telecom services ya networks ka control aur management apne haath lena',
+'funding election campaigns':'chunav prachar ka kharcha','universal service in underserved rural, remote and urban areas':'kam suvidha wale gramin, door-daraz aur shehri ilaakon me universal service','payment of salaries of DoT staff':'DoT staff ki salary','paying dividends to shareholders':'shareholders ko dividend',
+'research and development of telecommunication services, technologies and products':'telecom services, technologies aur products ka research aur development',"repayment of operators' bank loans":'operators ke bank loan chukana','pilot projects, consultancy assistance and advisory support':'pilot projects, consultancy aur advisory madad','introduction of telecommunication services, technologies and products':'nayi telecom services, technologies aur products laana',
+'nature, gravity and duration of the contravention':'contravention ki prakriti, gambhirta aur avadhi','political affiliation of directors':'directors ka rajnitik judaav','nationality of the promoters':'promoters ki nationality','market capitalisation of the entity':'entity ka market capitalisation',
+'number of persons affected and level of harm':'prabhavit logon ki sankhya aur nuksaan ka level','number of employees of the entity':'entity ke employees ki sankhya','intentional or negligent character':'jaan-boojh kar ya laaparwahi se','repetitive nature of the contravention':'baar-baar contravention',
+'action taken to mitigate, including voluntary undertaking':'nuksaan kam karne ke kadam, voluntary undertaking samet','revenue loss caused to the Central Government':'Central Government ko revenue nuksaan','aggravating factors such as disproportionate gain':'gambhir banane wale factors, jaise behisaab fayda','mitigating factors such as timely rectification':'rahat wale factors, jaise samay par sudhaar',
+'a partnership firm owning a shop':'dukaan wali partnership firm','a foreign embassy':'videshi embassy',"an un-notified private residents' society":'bina notification wali private residents society','a private individual landowner':'akela private zameen maalik',
+'a body established by the Central or State Government or under any statute':'Central/State Government ya kisi statute se bani body','a notified non-government entity managing a public facility':'public facility chalane wali notified non-government entity',
+'contempt of court':'court ki avmaanna','commercial interest of an operator':'operator ka vyaparik fayda','defamation':'maanhani (defamation)','decency or morality':'shishtata ya naitikta','defence and security of the State':'State ki defence aur security','preventing incitement to the commission of any offence':'kisi offence ke liye uksaane se rokna',
+'share price of an operator':'operator ka share price','election results':'chunav natije','profits of tower companies':'tower companies ka munafa','sports broadcasting':'khel prasaran','economy':'arthvyavastha (economy)','public health':'jan swasthya','safety':'suraksha (safety)',
+'paid advertising':'paid vigyapan','self-training':'khud seekhna (self-training)','commercial broadcasting':'commercial broadcasting','profit-making messaging services':'munafe wali messaging services','intercommunication':'aapas me baat-cheet','technical investigations':'technical jaanch',
+'providing telecommunication services':'telecom services dena','buying shares in a telecom company':'telecom company ke shares kharidna','using a telecom service as a subscriber':'subscriber ke roop me telecom service use karna','reading a telecom journal':'telecom magazine padhna',
+'establishing, operating, maintaining or expanding a telecommunication network':'telecom network banana, chalana, maintain ya expand karna','possessing radio equipment':'radio equipment rakhna',
+'sell the public property':'public property bechna','survey for feasibility of the network':'network ki feasibility ka survey','demolish the public property':'public property todna','acquire ownership of the property':'property ka maalikana lena','mortgage the public property':'public property girvi rakhna',
+'enter to establish, operate or maintain the network':'network banane, chalane ya maintain karne ke liye pravesh','enter to repair, replace or augment the network':'network repair, replace ya badhane ke liye pravesh','enter to remove or relocate the network':'network hatane ya shift karne ke liye pravesh'
+};
 </script>
 <script>/* Telecommunications Act, 2023 (Act 44 of 2023) — MCQ bank.
    Every fact below is taken from the bare-Act text (India Code, IN_IndiaCode_2023-44),
@@ -847,8 +1113,8 @@ var TA = (function () {
     var opts = shuffle([ans].concat(wrong.slice(0, 3)), r);
     var item = { id: Q.length + 1, s: s, g: grp(s), t: type, q: q, o: opts, a: opts.indexOf(ans), n: note || ('Section ' + s) };
     if (hq) item.hq = hq;
-    var ho = opts.map(function (o) { return OH[o]; });
-    if (ho.every(Boolean)) item.ho = ho;
+    var ho = opts.map(function (o) { return OH[o] || (HG.O && HG.O[o]) || null; });
+    if (ho.some(Boolean)) item.ho = ho;
     Q.push(item);
   }
   var secNums = Object.keys(SEC).map(Number);
@@ -1027,7 +1293,7 @@ var L = {
   sa: { n: 'संस्कृतम्', home: 'गृहम्', play: 'क्रीडतु', pass: 'दिनपत्रम्', updates: 'नूतनवार्ताः', legal: 'विधिः गोपनीयता च', admin: 'प्रशासकः', back: 'पृष्ठतः', start: 'क्रीडाम् आरभताम्', buy: 'दिनपत्रं स्वीकरोतु', login: 'आगन्तुक-प्रवेशः', name: 'नाम', phone: 'दूरवाणी (10 अङ्काः)', address: 'सङ्केतः / नगरम्', loginBtn: 'प्रविशतु', access: 'भवतः प्रवेशः', stats: 'भवतः साङ्ख्यिकी', next: 'अग्रिमम्', quit: 'समापयतु' }
 };
 function applyLang(code) {
-  var d = L[code] || L.en; S.lang = code; persist();
+  var d = L[code] || L.en; S.lang = code; persist(); document.body.classList.toggle('bi', code === 'hng');
   document.documentElement.lang = code === 'hng' || code === 'rj' ? 'hi' : code; document.documentElement.dir = code === 'ur' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i]').forEach(function (el) { var k = el.getAttribute('data-i'); if (!el.dataset.en) el.dataset.en = el.textContent; el.textContent = d[k] || el.dataset.en; });
 }
@@ -1043,10 +1309,10 @@ function freePool() { var n = Number(SET.freeCount) || 0; return Q.filter(functi
 function fmtDur(ms) { var h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3); return h >= 48 ? Math.floor(h / 24) + ' days ' + (h % 24) + ' h' : h + ' h ' + m + ' m'; }
 function renderAccess() {
   var p = $('accessPill'), box = $('accessBox'), bar = $('trialBar');
-  if (isAdmin()) { p.className = 'pill adm'; p.textContent = 'ADMIN'; box.innerHTML = 'Admin — all locks bypassed permanently.'; bar.style.width = '100%'; }
-  else if (passActive()) { p.className = 'pill vip'; p.textContent = 'VIP'; box.innerHTML = S.vipSim ? 'VIP simulation ON (test only)' : 'Day Pass active — <b>' + fmtDur(S.passUntil - Date.now()) + '</b> left (till ' + new Date(S.passUntil).toLocaleString() + ').'; bar.style.width = '100%'; }
-  else if (trialLeft() > 0) { var t = trialLeft(); p.className = 'pill'; p.textContent = 'Trial ' + fmtDur(t); box.innerHTML = 'Free trial: <b>' + fmtDur(t) + '</b> left — all modes unlocked.'; bar.style.width = (100 * t / ((Number(SET.trialHours) || 1) * 3600e3)) + '%'; }
-  else { p.className = 'pill off'; p.textContent = 'FREE'; box.innerHTML = 'Trial over. Free set: ' + freePool().length + ' questions (Quick mode). Get a Day Pass for all ' + Q.length + ' MCQs and all game modes.'; bar.style.width = '0'; }
+  if (isAdmin()) { p.className = 'pill adm'; p.textContent = 'ADMIN'; box.innerHTML = 'Admin — all locks bypassed permanently.<span class="hx">Admin — saare lock hamesha ke liye khule.</span>'; bar.style.width = '100%'; }
+  else if (passActive()) { p.className = 'pill vip'; p.textContent = 'VIP'; box.innerHTML = S.vipSim ? 'VIP simulation ON (test only)<span class="hx">VIP simulation chalu (sirf test)</span>' : 'Day Pass active — <b>' + fmtDur(S.passUntil - Date.now()) + '</b> left (till ' + new Date(S.passUntil).toLocaleString() + ').<span class="hx">Day Pass chalu hai — ' + fmtDur(S.passUntil - Date.now()) + ' baaki.</span>'; bar.style.width = '100%'; }
+  else if (trialLeft() > 0) { var t = trialLeft(); p.className = 'pill'; p.textContent = 'Trial ' + fmtDur(t); box.innerHTML = 'Free trial: <b>' + fmtDur(t) + '</b> left — all modes unlocked.<span class="hx">Free trial ' + fmtDur(t) + ' baaki — saare modes khule hain.</span>'; bar.style.width = (100 * t / ((Number(SET.trialHours) || 1) * 3600e3)) + '%'; }
+  else { p.className = 'pill off'; p.textContent = 'FREE'; box.innerHTML = 'Trial over. Free set: ' + freePool().length + ' questions (Quick mode). Get a Day Pass for all ' + Q.length + ' MCQs and all game modes.<span class="hx">Trial khatam. Free me ' + freePool().length + ' sawal (Quick mode). Saare ' + Q.length + ' MCQs aur saare modes ke liye Day Pass lo — ₹' + (SET.price || 1) + ' roz.</span>'; bar.style.width = '0'; }
   $('adminTab').style.display = isAdmin() ? '' : 'none';
   document.querySelectorAll('.price').forEach(function (e) { e.textContent = SET.price || 1; });
   renderModes();
@@ -1111,16 +1377,16 @@ setInterval(function () { if (document.visibilityState === 'visible') hit(false)
 
 // ---------------- Game ----------------
 var MODES = [
-  { id: 'quick', name: '⚡ Quick 10', d: '10 random questions', free: true },
-  { id: 'survival', name: '❤️ Survival', d: '3 lives, endless, streak bonus' },
-  { id: 'blitz', name: '⏱️ Blitz 60s', d: 'Answer as many as you can in 60 seconds' },
-  { id: 'upsc', name: '🎓 UPSC Statements', d: 'How-many / codes / Statement I–II' },
-  { id: 'mistakes', name: '🔁 Review mistakes', d: 'Re-play the ones you got wrong' },
-  { id: 'daily', name: '📅 Daily 20', d: 'Same 20 for everyone today' }
+  { id: 'quick', name: '⚡ Quick 10', d: '10 random questions', h: '10 random sawal', free: true },
+  { id: 'survival', name: '❤️ Survival', d: '3 lives, endless, streak bonus', h: '3 jaan, galti tak chalta rahe, streak bonus' },
+  { id: 'blitz', name: '⏱️ Blitz 60s', d: 'Answer as many as you can in 60 seconds', h: '60 second me jitne ho sake utne jawab do' },
+  { id: 'upsc', name: '🎓 UPSC Statements', d: 'How-many / codes / Statement I–II', h: 'Kitne sahi / codes / Statement I–II wale sawal' },
+  { id: 'mistakes', name: '🔁 Review mistakes', d: 'Re-play the ones you got wrong', h: 'Jo galat hue unhe dobara khelo' },
+  { id: 'daily', name: '📅 Daily 20', d: 'Same 20 for everyone today', h: 'Aaj sabke liye same 20 sawal' }
 ];
 function renderModes() {
   var full = fullAccess();
-  $('modes').innerHTML = MODES.map(function (m) { var lk = !full && !m.free; return '<div class="card mode" onclick="startMode(\'' + m.id + '\')"><span class="lock">' + (lk ? '🔒' : '') + '</span><h3>' + m.name + '</h3><div class="mut small">' + m.d + '</div></div>'; }).join('');
+  $('modes').innerHTML = MODES.map(function (m) { var lk = !full && !m.free; return '<div class="card mode" onclick="startMode(\'' + m.id + '\')"><span class="lock">' + (lk ? '🔒' : '') + '</span><h3>' + m.name + '</h3><div class="mut small">' + m.d + '<span class="hx">' + m.h + '</span></div></div>'; }).join('');
 }
 (function () {
   $('grpSel').innerHTML = TA.GROUPS.map(function (g) { return '<option value="' + g.id + '">' + g.name + ' (ss.' + g.from + '–' + g.to + ')</option>'; }).join('');
@@ -1155,7 +1421,7 @@ function showQ() {
   var q = G.list[G.i]; G.answered = false;
   $('qMeta').textContent = '#' + q.id + ' · ' + q.t + ' · Section ' + q.s + ' — ' + (TA.SEC[q.s] || '');
   $('qText').innerHTML = esc(q.q) + (bi() && q.hq ? '<span class="hq">' + esc(q.hq) + '</span>' : '');
-  $('opts').innerHTML = q.o.map(function (o, i) { return '<button class="opt" data-i="' + i + '">' + String.fromCharCode(65 + i) + '. ' + esc(o) + (bi() && q.ho && q.ho[i] !== o ? '<span class="oh">' + esc(q.ho[i]) + '</span>' : '') + '</button>'; }).join('');
+  $('opts').innerHTML = q.o.map(function (o, i) { return '<button class="opt" data-i="' + i + '">' + String.fromCharCode(65 + i) + '. ' + esc(o) + (bi() && q.ho && q.ho[i] && q.ho[i] !== o ? '<span class="oh">' + esc(q.ho[i]) + '</span>' : '') + '</button>'; }).join('');
   $('opts').querySelectorAll('.opt').forEach(function (b) { b.onclick = function () { answer(Number(b.getAttribute('data-i'))); }; });
   $('exp').style.display = 'none'; $('nextBtn').style.display = 'none'; $('aiBtn').style.display = 'none';
   hud();
@@ -1310,12 +1576,12 @@ function loadPosts() { renderPosts(load(LS.posts, [])); api('posts').then(functi
 // ---------------- Legal ----------------
 function renderLegal() {
   var g = esc(SET.grievanceName || 'Grievance Officer, StudyMadeEase'), m = esc(SET.grievanceEmail || '(set in Admin → Site Editor)');
-  $('legalBody').innerHTML = '<h2>Legal &amp; Privacy</h2><p class="small mut">Last updated: ' + new Date().toISOString().slice(0, 10) + '. General information, not legal advice.</p>' +
+  $('legalBody').innerHTML = '<h2>Legal &amp; Privacy <span class="hx" style="display:inline">/ Kanooni aur Gopniyata</span></h2><p class="small mut">Last updated: ' + new Date().toISOString().slice(0, 10) + '. General information, not legal advice.</p>' +
   '<h3>1. Privacy Policy (Digital Personal Data Protection Act, 2023)</h3><ul><li><b>Data we collect:</b> name, mobile number, address/city — only when you log in and tick consent; payment reference (UTR/order id) if you pay; anonymous usage counts (page views, session id).</li><li><b>Purpose:</b> login, delivering your Day Pass, payment reconciliation, support. Nothing else. No sale of data.</li><li><b>Consent &amp; withdrawal:</b> consent is taken by an unticked checkbox. You can withdraw any time using <i>Delete my data</i> on Home, which erases your record from our server.</li><li><b>Processors:</b> Cashfree Payments (payment processing; we never see card/UPI PIN), Netlify (hosting), Supabase (database, if enabled).</li><li><b>Security:</b> HTTPS only; personal data readable only by the admin after server-side authentication; API keys held only on the server; data minimisation.</li><li><b>Retention:</b> visitor records kept while your account is active or until you ask for deletion; payment records as required by law.</li><li><b>Your rights:</b> access, correction, erasure, grievance redressal, nomination (DPDP Act ss.11–14).</li><li><b>Grievance Officer:</b> ' + g + ' — ' + m + '. Response within 30 days. You may also approach the Data Protection Board of India.</li><li><b>Children:</b> users under 18 should use the app with a parent/guardian\'s verifiable consent.</li></ul>' +
-  '<h3>2. Refund &amp; Cancellation Policy</h3><ul><li>Day Pass is a digital service that starts immediately (₹' + (SET.price || 1) + ' per day).</li><li>If money was debited but the pass did not unlock, or you were charged twice, write to the Grievance Officer with the UTR within 7 days — we will unlock or refund to the original payment method within 7 working days of verification.</li><li>Used pass days are not refundable.</li></ul>' +
-  '<h3>3. Terms of Use</h3><ul><li>For personal exam preparation. Do not copy the question bank in bulk or attempt to bypass payment.</li><li>Questions are generated from the bare text of the Telecommunications Act, 2023 (India Code). Laws change — always verify with the official text at indiacode.nic.in before relying on any answer.</li><li>References to IPC, CrPC and Evidence Act are as written in the 2023 Act; these are now replaced by BNS, BNSS and BSA respectively.</li></ul>' +
-  '<h3>4. Disclaimer</h3><p>Educational content only; not legal advice and not affiliated with the Government of India, DoT or TRAI.</p>' +
-  '<h3>5. Contact</h3><p>' + g + ' — ' + m + '</p>';
+  '<div class="hx"><b>Hinglish:</b> Hum sirf aapka naam, mobile aur pata lete hain — woh bhi tabhi jab aap login karte waqt consent tick karein. Payment ka UTR/order id aur gumnaam page-view count bhi rakhte hain. Maksad sirf login, Day Pass dena, payment milana aur support hai; data becha nahi jata. Consent kabhi bhi wapas le sakte hain — Home par <i>Delete my data</i> dabayein. Payment Cashfree karta hai (card/UPI PIN hum kabhi nahi dekhte), hosting Netlify, database Supabase. Sab HTTPS par; personal data sirf admin server login ke baad dekh sakta hai. Aapke rights: data dekhna, sudhaarna, mitana, shikayat aur nominee banana (DPDP Act ss.11–14). Grievance Officer 30 din me jawab dega; aap Data Protection Board of India bhi ja sakte hain. 18 saal se kam umar wale parents ki sahmati se use karein.</div><h3>2. Refund &amp; Cancellation Policy</h3><ul><li>Day Pass is a digital service that starts immediately (₹' + (SET.price || 1) + ' per day).</li><li>If money was debited but the pass did not unlock, or you were charged twice, write to the Grievance Officer with the UTR within 7 days — we will unlock or refund to the original payment method within 7 working days of verification.</li><li>Used pass days are not refundable.</li></ul>' +
+  '<div class="hx"><b>Hinglish:</b> Day Pass digital service hai jo turant shuru hoti hai (₹' + (SET.price || 1) + ' roz). Paise kat gaye par pass unlock nahi hua, ya do baar kat gaye — to 7 din ke andar UTR ke saath Grievance Officer ko likhein; jaanch ke baad 7 working days me unlock ya original payment method me refund. Jo din use ho gaye unka refund nahi.</div><h3>3. Terms of Use</h3><ul><li>For personal exam preparation. Do not copy the question bank in bulk or attempt to bypass payment.</li><li>Questions are generated from the bare text of the Telecommunications Act, 2023 (India Code). Laws change — always verify with the official text at indiacode.nic.in before relying on any answer.</li><li>References to IPC, CrPC and Evidence Act are as written in the 2023 Act; these are now replaced by BNS, BNSS and BSA respectively.</li></ul>' +
+  '<div class="hx"><b>Hinglish:</b> Yeh app apni exam taiyari ke liye hai. Question bank copy karna ya payment bypass karna mana hai. Sawal Telecommunications Act, 2023 ke original text (India Code) se bane hain; kanoon badalte hain, isliye kisi jawab par bharosa karne se pehle indiacode.nic.in par official text check karein. Act me likhe IPC, CrPC aur Evidence Act ab BNS, BNSS aur BSA se badal chuke hain.</div><h3>4. Disclaimer</h3><p>Educational content only; not legal advice and not affiliated with the Government of India, DoT or TRAI.</p>' +
+  '<div class="hx"><b>Hinglish:</b> Sirf padhai ke liye; yeh legal advice nahi hai, aur iska Government of India, DoT ya TRAI se koi sambandh nahi.</div><h3>5. Contact</h3><p>' + g + ' — ' + m + '</p>' + '<div class="hx"><b>Hinglish:</b> Sampark / shikayat: ' + g + ' — ' + m + '</div>';
 }
 
 // ---------------- Admin ----------------

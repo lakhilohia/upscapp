@@ -37,7 +37,7 @@ var L = {
   sa: { n: 'संस्कृतम्', home: 'गृहम्', play: 'क्रीडतु', pass: 'दिनपत्रम्', updates: 'नूतनवार्ताः', legal: 'विधिः गोपनीयता च', admin: 'प्रशासकः', back: 'पृष्ठतः', start: 'क्रीडाम् आरभताम्', buy: 'दिनपत्रं स्वीकरोतु', login: 'आगन्तुक-प्रवेशः', name: 'नाम', phone: 'दूरवाणी (10 अङ्काः)', address: 'सङ्केतः / नगरम्', loginBtn: 'प्रविशतु', access: 'भवतः प्रवेशः', stats: 'भवतः साङ्ख्यिकी', next: 'अग्रिमम्', quit: 'समापयतु' }
 };
 function applyLang(code) {
-  var d = L[code] || L.en; S.lang = code; persist();
+  var d = L[code] || L.en; S.lang = code; persist(); document.body.classList.toggle('bi', code === 'hng');
   document.documentElement.lang = code === 'hng' || code === 'rj' ? 'hi' : code; document.documentElement.dir = code === 'ur' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i]').forEach(function (el) { var k = el.getAttribute('data-i'); if (!el.dataset.en) el.dataset.en = el.textContent; el.textContent = d[k] || el.dataset.en; });
 }
@@ -53,10 +53,10 @@ function freePool() { var n = Number(SET.freeCount) || 0; return Q.filter(functi
 function fmtDur(ms) { var h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3); return h >= 48 ? Math.floor(h / 24) + ' days ' + (h % 24) + ' h' : h + ' h ' + m + ' m'; }
 function renderAccess() {
   var p = $('accessPill'), box = $('accessBox'), bar = $('trialBar');
-  if (isAdmin()) { p.className = 'pill adm'; p.textContent = 'ADMIN'; box.innerHTML = 'Admin — all locks bypassed permanently.'; bar.style.width = '100%'; }
-  else if (passActive()) { p.className = 'pill vip'; p.textContent = 'VIP'; box.innerHTML = S.vipSim ? 'VIP simulation ON (test only)' : 'Day Pass active — <b>' + fmtDur(S.passUntil - Date.now()) + '</b> left (till ' + new Date(S.passUntil).toLocaleString() + ').'; bar.style.width = '100%'; }
-  else if (trialLeft() > 0) { var t = trialLeft(); p.className = 'pill'; p.textContent = 'Trial ' + fmtDur(t); box.innerHTML = 'Free trial: <b>' + fmtDur(t) + '</b> left — all modes unlocked.'; bar.style.width = (100 * t / ((Number(SET.trialHours) || 1) * 3600e3)) + '%'; }
-  else { p.className = 'pill off'; p.textContent = 'FREE'; box.innerHTML = 'Trial over. Free set: ' + freePool().length + ' questions (Quick mode). Get a Day Pass for all ' + Q.length + ' MCQs and all game modes.'; bar.style.width = '0'; }
+  if (isAdmin()) { p.className = 'pill adm'; p.textContent = 'ADMIN'; box.innerHTML = 'Admin — all locks bypassed permanently.<span class="hx">Admin — saare lock hamesha ke liye khule.</span>'; bar.style.width = '100%'; }
+  else if (passActive()) { p.className = 'pill vip'; p.textContent = 'VIP'; box.innerHTML = S.vipSim ? 'VIP simulation ON (test only)<span class="hx">VIP simulation chalu (sirf test)</span>' : 'Day Pass active — <b>' + fmtDur(S.passUntil - Date.now()) + '</b> left (till ' + new Date(S.passUntil).toLocaleString() + ').<span class="hx">Day Pass chalu hai — ' + fmtDur(S.passUntil - Date.now()) + ' baaki.</span>'; bar.style.width = '100%'; }
+  else if (trialLeft() > 0) { var t = trialLeft(); p.className = 'pill'; p.textContent = 'Trial ' + fmtDur(t); box.innerHTML = 'Free trial: <b>' + fmtDur(t) + '</b> left — all modes unlocked.<span class="hx">Free trial ' + fmtDur(t) + ' baaki — saare modes khule hain.</span>'; bar.style.width = (100 * t / ((Number(SET.trialHours) || 1) * 3600e3)) + '%'; }
+  else { p.className = 'pill off'; p.textContent = 'FREE'; box.innerHTML = 'Trial over. Free set: ' + freePool().length + ' questions (Quick mode). Get a Day Pass for all ' + Q.length + ' MCQs and all game modes.<span class="hx">Trial khatam. Free me ' + freePool().length + ' sawal (Quick mode). Saare ' + Q.length + ' MCQs aur saare modes ke liye Day Pass lo — ₹' + (SET.price || 1) + ' roz.</span>'; bar.style.width = '0'; }
   $('adminTab').style.display = isAdmin() ? '' : 'none';
   document.querySelectorAll('.price').forEach(function (e) { e.textContent = SET.price || 1; });
   renderModes();
@@ -121,16 +121,16 @@ setInterval(function () { if (document.visibilityState === 'visible') hit(false)
 
 // ---------------- Game ----------------
 var MODES = [
-  { id: 'quick', name: '⚡ Quick 10', d: '10 random questions', free: true },
-  { id: 'survival', name: '❤️ Survival', d: '3 lives, endless, streak bonus' },
-  { id: 'blitz', name: '⏱️ Blitz 60s', d: 'Answer as many as you can in 60 seconds' },
-  { id: 'upsc', name: '🎓 UPSC Statements', d: 'How-many / codes / Statement I–II' },
-  { id: 'mistakes', name: '🔁 Review mistakes', d: 'Re-play the ones you got wrong' },
-  { id: 'daily', name: '📅 Daily 20', d: 'Same 20 for everyone today' }
+  { id: 'quick', name: '⚡ Quick 10', d: '10 random questions', h: '10 random sawal', free: true },
+  { id: 'survival', name: '❤️ Survival', d: '3 lives, endless, streak bonus', h: '3 jaan, galti tak chalta rahe, streak bonus' },
+  { id: 'blitz', name: '⏱️ Blitz 60s', d: 'Answer as many as you can in 60 seconds', h: '60 second me jitne ho sake utne jawab do' },
+  { id: 'upsc', name: '🎓 UPSC Statements', d: 'How-many / codes / Statement I–II', h: 'Kitne sahi / codes / Statement I–II wale sawal' },
+  { id: 'mistakes', name: '🔁 Review mistakes', d: 'Re-play the ones you got wrong', h: 'Jo galat hue unhe dobara khelo' },
+  { id: 'daily', name: '📅 Daily 20', d: 'Same 20 for everyone today', h: 'Aaj sabke liye same 20 sawal' }
 ];
 function renderModes() {
   var full = fullAccess();
-  $('modes').innerHTML = MODES.map(function (m) { var lk = !full && !m.free; return '<div class="card mode" onclick="startMode(\'' + m.id + '\')"><span class="lock">' + (lk ? '🔒' : '') + '</span><h3>' + m.name + '</h3><div class="mut small">' + m.d + '</div></div>'; }).join('');
+  $('modes').innerHTML = MODES.map(function (m) { var lk = !full && !m.free; return '<div class="card mode" onclick="startMode(\'' + m.id + '\')"><span class="lock">' + (lk ? '🔒' : '') + '</span><h3>' + m.name + '</h3><div class="mut small">' + m.d + '<span class="hx">' + m.h + '</span></div></div>'; }).join('');
 }
 (function () {
   $('grpSel').innerHTML = TA.GROUPS.map(function (g) { return '<option value="' + g.id + '">' + g.name + ' (ss.' + g.from + '–' + g.to + ')</option>'; }).join('');
@@ -165,7 +165,7 @@ function showQ() {
   var q = G.list[G.i]; G.answered = false;
   $('qMeta').textContent = '#' + q.id + ' · ' + q.t + ' · Section ' + q.s + ' — ' + (TA.SEC[q.s] || '');
   $('qText').innerHTML = esc(q.q) + (bi() && q.hq ? '<span class="hq">' + esc(q.hq) + '</span>' : '');
-  $('opts').innerHTML = q.o.map(function (o, i) { return '<button class="opt" data-i="' + i + '">' + String.fromCharCode(65 + i) + '. ' + esc(o) + (bi() && q.ho && q.ho[i] !== o ? '<span class="oh">' + esc(q.ho[i]) + '</span>' : '') + '</button>'; }).join('');
+  $('opts').innerHTML = q.o.map(function (o, i) { return '<button class="opt" data-i="' + i + '">' + String.fromCharCode(65 + i) + '. ' + esc(o) + (bi() && q.ho && q.ho[i] && q.ho[i] !== o ? '<span class="oh">' + esc(q.ho[i]) + '</span>' : '') + '</button>'; }).join('');
   $('opts').querySelectorAll('.opt').forEach(function (b) { b.onclick = function () { answer(Number(b.getAttribute('data-i'))); }; });
   $('exp').style.display = 'none'; $('nextBtn').style.display = 'none'; $('aiBtn').style.display = 'none';
   hud();
@@ -320,12 +320,12 @@ function loadPosts() { renderPosts(load(LS.posts, [])); api('posts').then(functi
 // ---------------- Legal ----------------
 function renderLegal() {
   var g = esc(SET.grievanceName || 'Grievance Officer, StudyMadeEase'), m = esc(SET.grievanceEmail || '(set in Admin → Site Editor)');
-  $('legalBody').innerHTML = '<h2>Legal &amp; Privacy</h2><p class="small mut">Last updated: ' + new Date().toISOString().slice(0, 10) + '. General information, not legal advice.</p>' +
+  $('legalBody').innerHTML = '<h2>Legal &amp; Privacy <span class="hx" style="display:inline">/ Kanooni aur Gopniyata</span></h2><p class="small mut">Last updated: ' + new Date().toISOString().slice(0, 10) + '. General information, not legal advice.</p>' +
   '<h3>1. Privacy Policy (Digital Personal Data Protection Act, 2023)</h3><ul><li><b>Data we collect:</b> name, mobile number, address/city — only when you log in and tick consent; payment reference (UTR/order id) if you pay; anonymous usage counts (page views, session id).</li><li><b>Purpose:</b> login, delivering your Day Pass, payment reconciliation, support. Nothing else. No sale of data.</li><li><b>Consent &amp; withdrawal:</b> consent is taken by an unticked checkbox. You can withdraw any time using <i>Delete my data</i> on Home, which erases your record from our server.</li><li><b>Processors:</b> Cashfree Payments (payment processing; we never see card/UPI PIN), Netlify (hosting), Supabase (database, if enabled).</li><li><b>Security:</b> HTTPS only; personal data readable only by the admin after server-side authentication; API keys held only on the server; data minimisation.</li><li><b>Retention:</b> visitor records kept while your account is active or until you ask for deletion; payment records as required by law.</li><li><b>Your rights:</b> access, correction, erasure, grievance redressal, nomination (DPDP Act ss.11–14).</li><li><b>Grievance Officer:</b> ' + g + ' — ' + m + '. Response within 30 days. You may also approach the Data Protection Board of India.</li><li><b>Children:</b> users under 18 should use the app with a parent/guardian\'s verifiable consent.</li></ul>' +
-  '<h3>2. Refund &amp; Cancellation Policy</h3><ul><li>Day Pass is a digital service that starts immediately (₹' + (SET.price || 1) + ' per day).</li><li>If money was debited but the pass did not unlock, or you were charged twice, write to the Grievance Officer with the UTR within 7 days — we will unlock or refund to the original payment method within 7 working days of verification.</li><li>Used pass days are not refundable.</li></ul>' +
-  '<h3>3. Terms of Use</h3><ul><li>For personal exam preparation. Do not copy the question bank in bulk or attempt to bypass payment.</li><li>Questions are generated from the bare text of the Telecommunications Act, 2023 (India Code). Laws change — always verify with the official text at indiacode.nic.in before relying on any answer.</li><li>References to IPC, CrPC and Evidence Act are as written in the 2023 Act; these are now replaced by BNS, BNSS and BSA respectively.</li></ul>' +
-  '<h3>4. Disclaimer</h3><p>Educational content only; not legal advice and not affiliated with the Government of India, DoT or TRAI.</p>' +
-  '<h3>5. Contact</h3><p>' + g + ' — ' + m + '</p>';
+  '<div class="hx"><b>Hinglish:</b> Hum sirf aapka naam, mobile aur pata lete hain — woh bhi tabhi jab aap login karte waqt consent tick karein. Payment ka UTR/order id aur gumnaam page-view count bhi rakhte hain. Maksad sirf login, Day Pass dena, payment milana aur support hai; data becha nahi jata. Consent kabhi bhi wapas le sakte hain — Home par <i>Delete my data</i> dabayein. Payment Cashfree karta hai (card/UPI PIN hum kabhi nahi dekhte), hosting Netlify, database Supabase. Sab HTTPS par; personal data sirf admin server login ke baad dekh sakta hai. Aapke rights: data dekhna, sudhaarna, mitana, shikayat aur nominee banana (DPDP Act ss.11–14). Grievance Officer 30 din me jawab dega; aap Data Protection Board of India bhi ja sakte hain. 18 saal se kam umar wale parents ki sahmati se use karein.</div><h3>2. Refund &amp; Cancellation Policy</h3><ul><li>Day Pass is a digital service that starts immediately (₹' + (SET.price || 1) + ' per day).</li><li>If money was debited but the pass did not unlock, or you were charged twice, write to the Grievance Officer with the UTR within 7 days — we will unlock or refund to the original payment method within 7 working days of verification.</li><li>Used pass days are not refundable.</li></ul>' +
+  '<div class="hx"><b>Hinglish:</b> Day Pass digital service hai jo turant shuru hoti hai (₹' + (SET.price || 1) + ' roz). Paise kat gaye par pass unlock nahi hua, ya do baar kat gaye — to 7 din ke andar UTR ke saath Grievance Officer ko likhein; jaanch ke baad 7 working days me unlock ya original payment method me refund. Jo din use ho gaye unka refund nahi.</div><h3>3. Terms of Use</h3><ul><li>For personal exam preparation. Do not copy the question bank in bulk or attempt to bypass payment.</li><li>Questions are generated from the bare text of the Telecommunications Act, 2023 (India Code). Laws change — always verify with the official text at indiacode.nic.in before relying on any answer.</li><li>References to IPC, CrPC and Evidence Act are as written in the 2023 Act; these are now replaced by BNS, BNSS and BSA respectively.</li></ul>' +
+  '<div class="hx"><b>Hinglish:</b> Yeh app apni exam taiyari ke liye hai. Question bank copy karna ya payment bypass karna mana hai. Sawal Telecommunications Act, 2023 ke original text (India Code) se bane hain; kanoon badalte hain, isliye kisi jawab par bharosa karne se pehle indiacode.nic.in par official text check karein. Act me likhe IPC, CrPC aur Evidence Act ab BNS, BNSS aur BSA se badal chuke hain.</div><h3>4. Disclaimer</h3><p>Educational content only; not legal advice and not affiliated with the Government of India, DoT or TRAI.</p>' +
+  '<div class="hx"><b>Hinglish:</b> Sirf padhai ke liye; yeh legal advice nahi hai, aur iska Government of India, DoT ya TRAI se koi sambandh nahi.</div><h3>5. Contact</h3><p>' + g + ' — ' + m + '</p>' + '<div class="hx"><b>Hinglish:</b> Sampark / shikayat: ' + g + ' — ' + m + '</div>';
 }
 
 // ---------------- Admin ----------------

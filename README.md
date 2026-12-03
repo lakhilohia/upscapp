@@ -10,7 +10,7 @@
 - Fallback: UTR submit + WhatsApp screenshot link → admin approves → user unlocks automatically. VIP codes.
 - Admin Studio: live analytics (online now, views, logins, revenue), visitors (name/phone/address, CSV, delete), payments, Blogger-style site editor (HTML/CSS/JS, live preview, publish), posts CMS, ads toggle + ad code, Providers & Custom Endpoints (OpenAI-compatible / Responses / Anthropic / MCP — test, discover models/tools, run MCP tool), AI Studio, test tools.
 - Legal & Privacy tab: DPDP Act 2023 privacy policy, refund policy, terms, disclaimer, grievance officer.
-- Default mode **English + Hinglish**: every question shows English + Hinglish (legal terms kept in English); statement-type options also bilingual. Other UI languages: English, हिन्दी, অসমীয়া, राजस्थानी, اردو, संस्कृतम्.
+- Default mode **English + Hinglish**: every question shows English + Hinglish (legal terms kept in English); answer options bilingual where meaningful (Act names, dates, section numbers stay English); Home, modes, payment box and Legal page also English + Hinglish. Other UI languages: English, हिन्दी, অসমীয়া, राजस्थानी, اردو, संस्कृतम्.
 
 ## Deploy (Netlify — Git/CLI deploy, NOT drag-and-drop, because of the function)
 1. Push repo, "Add new site → Import from Git". Build command `node build.js`, publish `public` (already in `netlify.toml`).

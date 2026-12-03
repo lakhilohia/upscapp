@@ -337,8 +337,8 @@ var TA = (function () {
     var opts = shuffle([ans].concat(wrong.slice(0, 3)), r);
     var item = { id: Q.length + 1, s: s, g: grp(s), t: type, q: q, o: opts, a: opts.indexOf(ans), n: note || ('Section ' + s) };
     if (hq) item.hq = hq;
-    var ho = opts.map(function (o) { return OH[o]; });
-    if (ho.every(Boolean)) item.ho = ho;
+    var ho = opts.map(function (o) { return OH[o] || (HG.O && HG.O[o]) || null; });
+    if (ho.some(Boolean)) item.ho = ho;
     Q.push(item);
   }
   var secNums = Object.keys(SEC).map(Number);
