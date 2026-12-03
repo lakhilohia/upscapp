@@ -15,6 +15,9 @@ const { chromium } = require('playwright'); const assert = require('assert'); co
   await p.click('nav button[data-tab=play]'); await p.click('text=❤️ Survival'); await p.waitForSelector('#qText');
   for (let i = 0; i < 4; i++) { await p.click('#opts .opt >> nth=0'); if (!(await p.isVisible('#nextBtn'))) break; await p.click('#nextBtn'); }
   assert.ok(Number(await p.textContent('#hScore')) >= 0);
+  // bilingual default: English + Hinglish shown together
+  if (await p.isVisible('#game')) { assert.ok(await p.isVisible('#qText .hq'), 'Hinglish line shown'); await p.screenshot({ path: process.env.SHOT_DIR + '/bilingual.png' }); }
+  assert.strictEqual(await p.inputValue('#lang'), 'hng');
   if (await p.isVisible('#game')) await p.click('#game >> text=Quit');
   // back button stays in app
   await p.goBack(); await p.waitForTimeout(200); assert.ok(p.url().startsWith('http://localhost:8891'));

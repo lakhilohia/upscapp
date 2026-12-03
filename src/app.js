@@ -29,7 +29,7 @@ window.copyText = function (t) { (navigator.clipboard ? navigator.clipboard.writ
 var L = {
   en: { n: 'English' },
   hi: { n: 'हिन्दी', home: 'होम', play: 'खेलें', pass: 'डे पास', updates: 'अपडेट', legal: 'कानूनी व गोपनीयता', admin: 'एडमिन', back: 'वापस', start: 'खेलना शुरू करें', buy: 'डे पास लें', login: 'विज़िटर लॉगिन', name: 'नाम', phone: 'मोबाइल (10 अंक)', address: 'पता / शहर', loginBtn: 'लॉगिन', access: 'आपकी पहुँच', stats: 'आपके आँकड़े', next: 'अगला', quit: 'बंद करें' },
-  hng: { n: 'Hinglish', home: 'Home', play: 'Khelo', pass: 'Day Pass', updates: 'Updates', legal: 'Legal & Privacy', admin: 'Admin', back: 'Peeche', start: 'Khelna shuru karo', buy: 'Day Pass lo', login: 'Visitor login', name: 'Naam', phone: 'Mobile (10 digit)', address: 'Pata / Shehar', loginBtn: 'Login karo', access: 'Aapka access', stats: 'Aapke stats', next: 'Agla', quit: 'Band karo' },
+  hng: Object.assign({ n: 'English + Hinglish' }, HG.UI),
   as: { n: 'অসমীয়া', home: 'ঘৰ', play: 'খেলক', pass: 'ডে পাছ', updates: 'আপডেট', legal: 'আইন আৰু গোপনীয়তা', admin: 'এডমিন', back: 'উভতি যাওক', start: 'খেল আৰম্ভ কৰক', buy: 'ডে পাছ লওক', login: 'আগন্তুক লগইন', name: 'নাম', phone: 'মোবাইল (১০ অংক)', address: 'ঠিকনা / চহৰ', loginBtn: 'লগইন', access: 'আপোনাৰ প্ৰৱেশ', stats: 'আপোনাৰ পৰিসংখ্যা', next: 'পৰৱৰ্তী', quit: 'বন্ধ কৰক' },
   rj: { n: 'राजस्थानी', home: 'घर', play: 'खेलो', pass: 'डे पास', updates: 'नुवा समाचार', legal: 'कानूनी', admin: 'एडमिन', back: 'पाछा', start: 'खेलणो सरू करो', buy: 'डे पास लेवो', login: 'लॉगिन', name: 'नाम', phone: 'मोबाइल (10 अंक)', address: 'ठिकाणो / सहर', loginBtn: 'लॉगिन', access: 'थारी पहुँच', stats: 'थारा आँकड़ा', next: 'आगलो', quit: 'बंद करो' },
   ur: { n: 'اردو', home: 'ہوم', play: 'کھیلیں', pass: 'ڈے پاس', updates: 'اپڈیٹس', legal: 'قانونی و رازداری', admin: 'ایڈمن', back: 'واپس', start: 'کھیل شروع کریں', buy: 'ڈے پاس لیں', login: 'وزیٹر لاگ ان', name: 'نام', phone: 'موبائل (10 ہندسے)', address: 'پتہ / شہر', loginBtn: 'لاگ ان', access: 'آپ کی رسائی', stats: 'آپ کے اعداد', next: 'اگلا', quit: 'بند کریں' },
@@ -40,9 +40,10 @@ function applyLang(code) {
   document.documentElement.lang = code === 'hng' || code === 'rj' ? 'hi' : code; document.documentElement.dir = code === 'ur' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i]').forEach(function (el) { var k = el.getAttribute('data-i'); if (!el.dataset.en) el.dataset.en = el.textContent; el.textContent = d[k] || el.dataset.en; });
 }
-(function () { var sel = $('lang'); Object.keys(L).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = L[k].n; sel.appendChild(o); }); sel.value = S.lang || 'en'; sel.onchange = function () { applyLang(sel.value); }; })();
+(function () { var sel = $('lang'); Object.keys(L).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = L[k].n; sel.appendChild(o); }); sel.value = S.lang || 'hng'; sel.onchange = function () { applyLang(sel.value); }; })();
 
 // ---------------- Access model ----------------
+function bi() { return (S.lang || 'hng') === 'hng'; }
 function isAdmin() { return !!ADM; }
 function passActive() { return (S.passUntil || 0) > Date.now() || (S.vipSim === true); }
 function trialLeft() { return Math.max(0, S.trialStart + (Number(SET.trialHours) || 0) * 3600e3 - Date.now()); }
@@ -162,8 +163,8 @@ function tick() { if (!G || !G.end) return; var l = Math.max(0, G.end - Date.now
 function showQ() {
   var q = G.list[G.i]; G.answered = false;
   $('qMeta').textContent = '#' + q.id + ' · ' + q.t + ' · Section ' + q.s + ' — ' + (TA.SEC[q.s] || '');
-  $('qText').textContent = q.q;
-  $('opts').innerHTML = q.o.map(function (o, i) { return '<button class="opt" data-i="' + i + '">' + String.fromCharCode(65 + i) + '. ' + esc(o) + '</button>'; }).join('');
+  $('qText').innerHTML = esc(q.q) + (bi() && q.hq ? '<span class="hq">' + esc(q.hq) + '</span>' : '');
+  $('opts').innerHTML = q.o.map(function (o, i) { return '<button class="opt" data-i="' + i + '">' + String.fromCharCode(65 + i) + '. ' + esc(o) + (bi() && q.ho && q.ho[i] !== o ? '<span class="oh">' + esc(q.ho[i]) + '</span>' : '') + '</button>'; }).join('');
   $('opts').querySelectorAll('.opt').forEach(function (b) { b.onclick = function () { answer(Number(b.getAttribute('data-i'))); }; });
   $('exp').style.display = 'none'; $('nextBtn').style.display = 'none'; $('aiBtn').style.display = 'none';
   hud();
@@ -182,7 +183,7 @@ function answer(i) {
   S.seen[q.id] = 1;
   if (ok) { G.streak++; G.right++; G.maxStreak = Math.max(G.maxStreak, G.streak); G.score += 10 + Math.min(20, 2 * (G.streak - 1)); delete S.wrong[q.id]; if (navigator.vibrate) navigator.vibrate(15); }
   else { G.streak = 0; S.wrong[q.id] = 1; if (G.lives != null) G.lives--; if (navigator.vibrate) navigator.vibrate([40, 40, 40]); }
-  $('exp').innerHTML = (ok ? '<b class="ok">✔ Correct</b>' : '<b class="bad">✘ Wrong</b> — answer: <b>' + esc(q.o[q.a]) + '</b>') + '<br><span class="small">📖 ' + esc(q.n) + '</span>';
+  $('exp').innerHTML = (ok ? '<b class="ok">✔ Correct' + (bi() ? ' / Sahi jawab' : '') + '</b>' : '<b class="bad">✘ Wrong' + (bi() ? ' / Galat' : '') + '</b> — answer' + (bi() ? ' / sahi jawab' : '') + ': <b>' + esc(q.o[q.a]) + '</b>') + '<br><span class="small">📖 ' + esc(q.n) + '</span>';
   $('exp').style.display = ''; $('aiBtn').style.display = (isAdmin() || (passActive() && S.passToken)) && navigator.onLine ? '' : 'none';
   persist(); hud();
   if (G.mode === 'blitz') return setTimeout(nextQ, ok ? 350 : 900);
@@ -433,7 +434,7 @@ window.addEventListener('online', net); window.addEventListener('offline', net);
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () {});
 
 // ---------------- Boot ----------------
-applyLang(S.lang || 'en'); renderLogin(); renderStats(); applySettings();
+applyLang(S.lang || 'hng'); renderLogin(); renderStats(); applySettings();
 if (S.user) { $('lgName').value = S.user.name; $('lgPhone').value = S.user.phone; }
 var start = (location.hash || '').replace('#', '');
 history.replaceState({ tab: 'home' }, '', location.pathname + location.search);

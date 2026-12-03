@@ -4,6 +4,7 @@
    question asks for a Schedule penalty figure. */
 var TA = (function () {
   'use strict';
+  var HG = (typeof module !== 'undefined' && typeof require === 'function') ? require('./hinglish.js') : window.HG;
   // ---------- seeded RNG (stable question IDs) ----------
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function shuffle(a, r) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -324,49 +325,58 @@ var TA = (function () {
 
   // ---------- Generator ----------
   var Q = [], seen = {};
-  function add(s, type, q, ans, wrong, note, seed) {
+  var OH = { 'True': 'Sahi', 'False': 'Galat', 'Only one': 'Sirf ek', 'Only two': 'Sirf do', 'All three': 'Teeno', 'None': 'Koi nahi',
+    'Statement I is correct, Statement II is incorrect': 'Statement I sahi, Statement II galat', 'Statement I is incorrect, Statement II is correct': 'Statement I galat, Statement II sahi',
+    'Both statements are correct': 'Dono sahi', 'Both statements are incorrect': 'Dono galat' };
+  TFP.forEach(function (p, i) { OH[p[1]] = HG.TF[i][0]; OH[p[2]] = HG.TF[i][1]; });
+  function th(p) { var i = TFP.indexOf(p); return HG.TF[i]; } // [trueH, falseH]
+  function add(s, type, q, ans, wrong, note, seed, hq) {
     var key = q + '|' + ans;
     if (seen[key]) return; seen[key] = 1;
     var r = rng(seed || Q.length + 7);
     var opts = shuffle([ans].concat(wrong.slice(0, 3)), r);
-    Q.push({ id: Q.length + 1, s: s, g: grp(s), t: type, q: q, o: opts, a: opts.indexOf(ans), n: note || ('Section ' + s) });
+    var item = { id: Q.length + 1, s: s, g: grp(s), t: type, q: q, o: opts, a: opts.indexOf(ans), n: note || ('Section ' + s) };
+    if (hq) item.hq = hq;
+    var ho = opts.map(function (o) { return OH[o]; });
+    if (ho.every(Boolean)) item.ho = ho;
+    Q.push(item);
   }
   var secNums = Object.keys(SEC).map(Number);
   function secLabel(n) { return 'Section ' + n; }
 
   // 1. Hand facts
-  F.forEach(function (f, i) { add(f[0], 'Fact', f[1], f[2], f[3], f[4] + ' — Telecommunications Act, 2023', 1000 + i); });
+  F.forEach(function (f, i) { add(f[0], 'Fact', f[1], f[2], f[3], f[4] + ' — Telecommunications Act, 2023', 1000 + i, HG.F[i]); });
 
   // 2. Section ↔ title (4 phrasings each, different distractor sets)
   secNums.forEach(function (n) {
     var r = rng(n * 31);
     var titles = secNums.map(function (k) { return SEC[k]; });
-    add(n, 'Section', 'Section ' + n + ' of the Telecommunications Act, 2023 deals with:', SEC[n], pick(titles, 3, r, [SEC[n]]), 'Heading of s.' + n, n * 11);
-    add(n, 'Section', 'Which section of the Telecommunications Act, 2023 is titled "' + SEC[n] + '"?', secLabel(n), pick(secNums.map(secLabel), 3, r, [secLabel(n)]), 'Heading of s.' + n, n * 13);
+    add(n, 'Section', 'Section ' + n + ' of the Telecommunications Act, 2023 deals with:', SEC[n], pick(titles, 3, r, [SEC[n]]), 'Heading of s.' + n, n * 11, 'Section ' + n + ' kis vishay se juda hai?');
+    add(n, 'Section', 'Which section of the Telecommunications Act, 2023 is titled "' + SEC[n] + '"?', secLabel(n), pick(secNums.map(secLabel), 3, r, [secLabel(n)]), 'Heading of s.' + n, n * 13, 'Kis section ka title "' + SEC[n] + '" hai?');
     var near = secNums.filter(function (k) { return k !== n && Math.abs(k - n) <= 4; }).map(secLabel);
-    add(n, 'Section', 'Identify the correct section: "' + SEC[n] + '"', secLabel(n), pick(near, 3, r, []), 'Heading of s.' + n, n * 17);
+    add(n, 'Section', 'Identify the correct section: "' + SEC[n] + '"', secLabel(n), pick(near, 3, r, []), 'Heading of s.' + n, n * 17, 'Sahi section pehchano: "' + SEC[n] + '"');
     var nearT = secNums.filter(function (k) { return k !== n && Math.abs(k - n) <= 5; }).map(function (k) { return SEC[k]; });
-    add(n, 'Section', 'In the Telecommunications Act, 2023, the heading of section ' + n + ' is:', SEC[n], pick(nearT, 3, r, []), 'Heading of s.' + n, n * 19);
+    add(n, 'Section', 'In the Telecommunications Act, 2023, the heading of section ' + n + ' is:', SEC[n], pick(nearT, 3, r, []), 'Heading of s.' + n, n * 19, 'Section ' + n + ' ki heading kya hai?');
   });
 
   // 3. Definitions both ways (+ clause letter)
   DEF.forEach(function (d, i) {
     var r = rng(500 + i), others = DEF.filter(function (x) { return x !== d; });
-    add(2, 'Definition', 'Under section 2(' + d[0] + '), "' + d[1] + '" means:', d[2], pick(others.map(function (x) { return x[2]; }), 3, r, []), 's.2(' + d[0] + ')', 600 + i);
-    add(2, 'Definition', 'Which term is defined in section 2 as "' + d[2] + '"?', d[1], pick(others.map(function (x) { return x[1]; }), 3, r, []), 's.2(' + d[0] + ')', 700 + i);
-    add(2, 'Definition', 'The term "' + d[1] + '" is defined in which clause of section 2?', 'Clause (' + d[0] + ')', pick(others.map(function (x) { return 'Clause (' + x[0] + ')'; }), 3, r, []), 's.2(' + d[0] + ')', 800 + i);
+    add(2, 'Definition', 'Under section 2(' + d[0] + '), "' + d[1] + '" means:', d[2], pick(others.map(function (x) { return x[2]; }), 3, r, []), 's.2(' + d[0] + ')', 600 + i, 'Section 2(' + d[0] + ') me "' + d[1] + '" ka matlab kya hai?');
+    add(2, 'Definition', 'Which term is defined in section 2 as "' + d[2] + '"?', d[1], pick(others.map(function (x) { return x[1]; }), 3, r, []), 's.2(' + d[0] + ')', 700 + i, 'Section 2 me kaunsa term "' + d[2] + '" ke roop me define hai?');
+    add(2, 'Definition', 'The term "' + d[1] + '" is defined in which clause of section 2?', 'Clause (' + d[0] + ')', pick(others.map(function (x) { return 'Clause (' + x[0] + ')'; }), 3, r, []), 's.2(' + d[0] + ')', 800 + i, '"' + d[1] + '" section 2 ke kis clause me define hai?');
   });
 
   // 4. Commencement checks
-  C1.forEach(function (n, i) { add(n, 'Commencement', 'Section ' + n + ' (' + SEC[n] + ') was brought into force with effect from:', '26 June 2024', ['5 July 2024', '24 December 2023', '1 January 2025'], 'Footnote to s.1: S.O. 2408(E) dated 26-06-2024', 900 + i); });
-  C2.forEach(function (n, i) { add(n, 'Commencement', 'Section ' + n + ' (' + SEC[n] + ') was brought into force with effect from:', '5 July 2024', ['26 June 2024', '24 December 2023', '1 January 2025'], 'Footnote to s.1: S.O. 2623(E) dated 05-07-2024', 950 + i); });
+  C1.forEach(function (n, i) { add(n, 'Commencement', 'Section ' + n + ' (' + SEC[n] + ') was brought into force with effect from:', '26 June 2024', ['5 July 2024', '24 December 2023', '1 January 2025'], 'Footnote to s.1: S.O. 2408(E) dated 26-06-2024', 900 + i, 'Section ' + n + ' (' + SEC[n] + ') kis date se lagu hua?'); });
+  C2.forEach(function (n, i) { add(n, 'Commencement', 'Section ' + n + ' (' + SEC[n] + ') was brought into force with effect from:', '5 July 2024', ['26 June 2024', '24 December 2023', '1 January 2025'], 'Footnote to s.1: S.O. 2623(E) dated 05-07-2024', 950 + i, 'Section ' + n + ' (' + SEC[n] + ') kis date se lagu hua?'); });
 
   // 5. Rule-making heads, section 56(2)
   RULES.forEach(function (rr, i) {
     var r = rng(1200 + i), others = RULES.filter(function (x) { return x !== rr; });
-    add(56, 'Rules', 'Rules under section 56(2)(' + rr[0] + ') relate to:', rr[1], pick(others.map(function (x) { return x[1]; }), 3, r, []), 's.56(2)(' + rr[0] + ') read with s.' + rr[2], 1300 + i);
-    add(56, 'Rules', 'Section 56(2)(' + rr[0] + ') empowers rules for the matter under which provision?', 'Section ' + rr[2], pick(others.map(function (x) { return 'Section ' + x[2]; }), 3, r, ['Section ' + rr[2]]), 's.56(2)(' + rr[0] + ')', 1400 + i);
-    add(56, 'Rules', 'Rules on "' + rr[1] + '" are made under which clause of section 56(2)?', 'Clause (' + rr[0] + ')', pick(others.map(function (x) { return 'Clause (' + x[0] + ')'; }), 3, r, []), 's.56(2)(' + rr[0] + ')', 1500 + i);
+    add(56, 'Rules', 'Rules under section 56(2)(' + rr[0] + ') relate to:', rr[1], pick(others.map(function (x) { return x[1]; }), 3, r, []), 's.56(2)(' + rr[0] + ') read with s.' + rr[2], 1300 + i, 'Section 56(2)(' + rr[0] + ') ke rules kis vishay se jude hain?');
+    add(56, 'Rules', 'Section 56(2)(' + rr[0] + ') empowers rules for the matter under which provision?', 'Section ' + rr[2], pick(others.map(function (x) { return 'Section ' + x[2]; }), 3, r, ['Section ' + rr[2]]), 's.56(2)(' + rr[0] + ')', 1400 + i, 'Section 56(2)(' + rr[0] + ') kis provision ke matter ke liye rules banane ki power deta hai?');
+    add(56, 'Rules', 'Rules on "' + rr[1] + '" are made under which clause of section 56(2)?', 'Clause (' + rr[0] + ')', pick(others.map(function (x) { return 'Clause (' + x[0] + ')'; }), 3, r, []), 's.56(2)(' + rr[0] + ')', 1500 + i, '"' + rr[1] + '" par rules section 56(2) ke kis clause me bante hain?');
   });
 
   // 6. Offences matrix
@@ -374,16 +384,16 @@ var TA = (function () {
   var TERMS = ['3 years', '7 years', '1 year', '10 years', '6 months'];
   OFF.forEach(function (o, i) {
     var r = rng(1600 + i);
-    add(42, 'Offence', 'Maximum fine for ' + o[0] + ' (section ' + o[1] + '):', o[3], pick(FINES, 3, r, [o[3]]), 's.' + o[1], 1700 + i);
-    add(42, 'Offence', 'Maximum imprisonment for ' + o[0] + ':', o[2], pick(TERMS, 3, r, [o[2]]), 's.' + o[1] + ' (term up to 3 years, or fine, or both)', 1800 + i);
-    add(42, 'Offence', 'Which provision punishes ' + o[0] + '?', 'Section ' + o[1], pick(['Section 42(1)', 'Section 42(2)(a)', 'Section 42(2)(b)', 'Section 42(3)(a)', 'Section 42(3)(c)', 'Section 42(3)(d)', 'Section 42(4)', 'Section 42(5)', 'Section 48', 'Section 33'], 3, r, ['Section ' + o[1]]), 's.' + o[1], 1900 + i);
-    add(42, 'Scenario', 'Case: A person is found ' + o[0] + '. The offence is:', 'Cognizable and non-bailable, punishable up to ' + o[2] + ' or fine up to ' + o[3] + ' or both', pick(['Non-cognizable, fine only up to ₹1 lakh', 'Bailable, punishable up to 7 years', 'Only a civil contravention under the Third Schedule', 'Compoundable with fine up to ₹5,000', 'Cognizable and non-bailable, punishable up to ' + o[2] + ' or fine up to ' + (o[3] === '₹2 crore' ? '₹50 lakh' : '₹2 crore') + ' or both'], 3, r, []), 's.' + o[1] + ' r/w s.42(7)', 2000 + i);
+    add(42, 'Offence', 'Maximum fine for ' + o[0] + ' (section ' + o[1] + '):', o[3], pick(FINES, 3, r, [o[3]]), 's.' + o[1], 1700 + i, 'Is offence ka maximum fine kitna hai: ' + o[0] + ' (section ' + o[1] + ')?');
+    add(42, 'Offence', 'Maximum imprisonment for ' + o[0] + ':', o[2], pick(TERMS, 3, r, [o[2]]), 's.' + o[1] + ' (term up to 3 years, or fine, or both)', 1800 + i, 'Is offence ki maximum jail kitni hai: ' + o[0] + '?');
+    add(42, 'Offence', 'Which provision punishes ' + o[0] + '?', 'Section ' + o[1], pick(['Section 42(1)', 'Section 42(2)(a)', 'Section 42(2)(b)', 'Section 42(3)(a)', 'Section 42(3)(c)', 'Section 42(3)(d)', 'Section 42(4)', 'Section 42(5)', 'Section 48', 'Section 33'], 3, r, ['Section ' + o[1]]), 's.' + o[1], 1900 + i, 'Kaunsa provision is offence ki saza deta hai: ' + o[0] + '?');
+    add(42, 'Scenario', 'Case: A person is found ' + o[0] + '. The offence is:', 'Cognizable and non-bailable, punishable up to ' + o[2] + ' or fine up to ' + o[3] + ' or both', pick(['Non-cognizable, fine only up to ₹1 lakh', 'Bailable, punishable up to 7 years', 'Only a civil contravention under the Third Schedule', 'Compoundable with fine up to ₹5,000', 'Cognizable and non-bailable, punishable up to ' + o[2] + ' or fine up to ' + (o[3] === '₹2 crore' ? '₹50 lakh' : '₹2 crore') + ' or both'], 3, r, []), 's.' + o[1] + ' r/w s.42(7)', 2000 + i, 'Case: Ek person ye karte paya gaya — ' + o[0] + '. Yeh offence kaisa hai?');
   });
 
   // 7. True / False
   TFP.forEach(function (p, i) {
-    add(p[0], 'True/False', 'True or False? ' + p[1], 'True', ['False'], 's.' + p[0], 2100 + i);
-    add(p[0], 'True/False', 'True or False? ' + p[2], 'False', ['True'], 's.' + p[0] + ' — correct position: ' + p[1], 2200 + i);
+    add(p[0], 'True/False', 'True or False? ' + p[1], 'True', ['False'], 's.' + p[0], 2100 + i, 'Sahi ya Galat? ' + HG.TF[i][0]);
+    add(p[0], 'True/False', 'True or False? ' + p[2], 'False', ['True'], 's.' + p[0] + ' — correct position: ' + p[1], 2200 + i, 'Sahi ya Galat? ' + HG.TF[i][1]);
   });
 
   // 8. "Which statement is correct / incorrect?" — combinatorial from verified TF pairs
@@ -391,18 +401,18 @@ var TA = (function () {
   for (var k = 0; k < 520; k++) {
     var i = Math.floor(r8() * TFP.length), p = TFP[i];
     var falses = pick(TFP.filter(function (x) { return x !== p; }), 3, r8, []).map(function (x) { return x[2]; });
-    add(p[0], 'Statement', 'Which one of the following statements about the Telecommunications Act, 2023 is CORRECT?', p[1], falses, 's.' + p[0], 3000 + k);
+    add(p[0], 'Statement', 'Which one of the following statements about the Telecommunications Act, 2023 is CORRECT?', p[1], falses, 's.' + p[0], 3000 + k, 'Telecommunications Act, 2023 ke baare me inme se kaunsa statement SAHI hai?');
     var trues = pick(TFP.filter(function (x) { return x !== p; }), 3, r8, []).map(function (x) { return x[1]; });
-    add(p[0], 'Statement', 'Which one of the following statements about the Telecommunications Act, 2023 is INCORRECT?', p[2], trues, 's.' + p[0] + ' — correct position: ' + p[1], 4000 + k);
+    add(p[0], 'Statement', 'Which one of the following statements about the Telecommunications Act, 2023 is INCORRECT?', p[2], trues, 's.' + p[0] + ' — correct position: ' + p[1], 4000 + k, 'Telecommunications Act, 2023 ke baare me inme se kaunsa statement GALAT hai?');
   }
 
   // 9. Assertion–Reason style built only from true facts of the SAME section (A true, R true, R explains A? — we only ask "both true")
   var r9 = rng(99);
   TFP.forEach(function (p, i) {
-    add(p[0], 'Statements I & II', 'Statement I: ' + p[1] + '\nStatement II: ' + TFP[(i + 7) % TFP.length][2] + '\nWhich is correct?', 'Statement I is correct, Statement II is incorrect', ['Both statements are correct', 'Statement I is incorrect, Statement II is correct', 'Both statements are incorrect'], 'I: s.' + p[0] + '; II false — correct: ' + TFP[(i + 7) % TFP.length][1], 5000 + i);
-    add(p[0], 'Statements I & II', 'Statement I: ' + p[2] + '\nStatement II: ' + TFP[(i + 11) % TFP.length][1] + '\nWhich is correct?', 'Statement I is incorrect, Statement II is correct', ['Both statements are correct', 'Statement I is correct, Statement II is incorrect', 'Both statements are incorrect'], 'I false — correct: ' + p[1], 5100 + i);
-    add(p[0], 'Statements I & II', 'Statement I: ' + p[1] + '\nStatement II: ' + TFP[(i + 13) % TFP.length][1] + '\nWhich is correct?', 'Both statements are correct', ['Statement I is correct, Statement II is incorrect', 'Statement I is incorrect, Statement II is correct', 'Both statements are incorrect'], 's.' + p[0] + ' and s.' + TFP[(i + 13) % TFP.length][0], 5200 + i);
-    add(p[0], 'Statements I & II', 'Statement I: ' + p[2] + '\nStatement II: ' + TFP[(i + 17) % TFP.length][2] + '\nWhich is correct?', 'Both statements are incorrect', ['Both statements are correct', 'Statement I is correct, Statement II is incorrect', 'Statement I is incorrect, Statement II is correct'], 'Correct: ' + p[1] + ' / ' + TFP[(i + 17) % TFP.length][1], 5300 + i);
+    add(p[0], 'Statements I & II', 'Statement I: ' + p[1] + '\nStatement II: ' + TFP[(i + 7) % TFP.length][2] + '\nWhich is correct?', 'Statement I is correct, Statement II is incorrect', ['Both statements are correct', 'Statement I is incorrect, Statement II is correct', 'Both statements are incorrect'], 'I: s.' + p[0] + '; II false — correct: ' + TFP[(i + 7) % TFP.length][1], 5000 + i, 'Statement I: ' + th(p)[0] + '\nStatement II: ' + th(TFP[(i + 7) % TFP.length])[1] + '\nKaunsa sahi hai?');
+    add(p[0], 'Statements I & II', 'Statement I: ' + p[2] + '\nStatement II: ' + TFP[(i + 11) % TFP.length][1] + '\nWhich is correct?', 'Statement I is incorrect, Statement II is correct', ['Both statements are correct', 'Statement I is correct, Statement II is incorrect', 'Both statements are incorrect'], 'I false — correct: ' + p[1], 5100 + i, 'Statement I: ' + th(p)[1] + '\nStatement II: ' + th(TFP[(i + 11) % TFP.length])[0] + '\nKaunsa sahi hai?');
+    add(p[0], 'Statements I & II', 'Statement I: ' + p[1] + '\nStatement II: ' + TFP[(i + 13) % TFP.length][1] + '\nWhich is correct?', 'Both statements are correct', ['Statement I is correct, Statement II is incorrect', 'Statement I is incorrect, Statement II is correct', 'Both statements are incorrect'], 's.' + p[0] + ' and s.' + TFP[(i + 13) % TFP.length][0], 5200 + i, 'Statement I: ' + th(p)[0] + '\nStatement II: ' + th(TFP[(i + 13) % TFP.length])[0] + '\nKaunsa sahi hai?');
+    add(p[0], 'Statements I & II', 'Statement I: ' + p[2] + '\nStatement II: ' + TFP[(i + 17) % TFP.length][2] + '\nWhich is correct?', 'Both statements are incorrect', ['Both statements are correct', 'Statement I is correct, Statement II is incorrect', 'Statement I is incorrect, Statement II is correct'], 'Correct: ' + p[1] + ' / ' + TFP[(i + 17) % TFP.length][1], 5300 + i, 'Statement I: ' + th(p)[1] + '\nStatement II: ' + th(TFP[(i + 17) % TFP.length])[1] + '\nKaunsa sahi hai?');
   });
 
   // 10. Section-of-fact: which section contains this verified provision?
@@ -410,7 +420,7 @@ var TA = (function () {
     if (/India Code|Notification|Footnote/.test(f[4])) return;
     var r = rng(6000 + i);
     var wrong = pick(secNums.filter(function (k) { return k !== f[0] && Math.abs(k - f[0]) <= 8; }).map(secLabel), 3, r, []);
-    add(f[0], 'Locate', 'Locate the provision: "' + f[1].replace(/[?:]$/, '') + ' — ' + f[2] + '". It is found in:', secLabel(f[0]), wrong, f[4], 6000 + i);
+    add(f[0], 'Locate', 'Locate the provision: "' + f[1].replace(/[?:]$/, '') + ' — ' + f[2] + '". It is found in:', secLabel(f[0]), wrong, f[4], 6000 + i, 'Provision dhoondo: "' + HG.F[i] + ' — ' + f[2] + '". Yeh kis section me hai?');
   });
 
   // 11. "Expressly listed / NOT expressly listed" — lists copied from the text
@@ -430,14 +440,14 @@ var TA = (function () {
   LISTS.forEach(function (L, li) {
     var r = rng(7000 + li), items = L[2], nots = L[3];
     items.forEach(function (it, ii) {
-      add(L[0], 'Listed', 'Which of the following is expressly mentioned in ' + L[1] + '?', it, pick(nots, 3, r, []), 's.' + L[0], 7100 + li * 50 + ii);
+      add(L[0], 'Listed', 'Which of the following is expressly mentioned in ' + L[1] + '?', it, pick(nots, 3, r, []), 's.' + L[0], 7100 + li * 50 + ii, 'Inme se kya ' + HG.LIST[L[0]] + ' me expressly likha hai?');
     });
     nots.forEach(function (nt, ni) {
       var made = {};
       for (var t = 0; t < 12 && Object.keys(made).length < 4; t++) {
         var three = pick(items, 3, r, []); var key = three.slice().sort().join('|');
         if (made[key] || three.length < 3) continue; made[key] = 1;
-        add(L[0], 'Not listed', 'Which of the following is NOT expressly mentioned in ' + L[1] + '?', nt, three, 's.' + L[0] + ' lists: ' + items.join('; '), 7600 + li * 50 + ni * 5 + t);
+        add(L[0], 'Not listed', 'Which of the following is NOT expressly mentioned in ' + L[1] + '?', nt, three, 's.' + L[0] + ' lists: ' + items.join('; '), 7600 + li * 50 + ni * 5 + t, 'Inme se kya ' + HG.LIST[L[0]] + ' me expressly NAHI likha hai?');
       }
     });
   });
@@ -446,13 +456,13 @@ var TA = (function () {
   var r12 = rng(1212);
   function stmtSet(n) {
     var ps = pick(TFP, n, r12, []);
-    return ps.map(function (p) { var tr = r12() < 0.5; return { t: tr ? p[1] : p[2], ok: tr, p: p }; });
+    return ps.map(function (p) { var tr = r12() < 0.5; return { t: tr ? p[1] : p[2], h: tr ? th(p)[0] : th(p)[1], ok: tr, p: p }; });
   }
   var CNT = ['Only one', 'Only two', 'All three', 'None'];
   for (var c = 0; c < 450; c++) {
     var S = stmtSet(3), nOk = S.filter(function (x) { return x.ok; }).length;
     var ans = nOk === 0 ? 'None' : CNT[nOk - 1];
-    add(S[0].p[0], 'How many', 'Consider the following statements regarding the Telecommunications Act, 2023:\n1. ' + S[0].t + '\n2. ' + S[1].t + '\n3. ' + S[2].t + '\nHow many of the above statements are correct?', ans, CNT.filter(function (x) { return x !== ans; }), S.map(function (x, i) { return (i + 1) + ': ' + (x.ok ? 'correct' : 'incorrect — ' + x.p[1]); }).join(' | '), 8000 + c);
+    add(S[0].p[0], 'How many', 'Consider the following statements regarding the Telecommunications Act, 2023:\n1. ' + S[0].t + '\n2. ' + S[1].t + '\n3. ' + S[2].t + '\nHow many of the above statements are correct?', ans, CNT.filter(function (x) { return x !== ans; }), S.map(function (x, i) { return (i + 1) + ': ' + (x.ok ? 'correct' : 'incorrect — ' + x.p[1]); }).join(' | '), 8000 + c, 'Telecommunications Act, 2023 ke baare me ye statements dekho:\n1. ' + S[0].h + '\n2. ' + S[1].h + '\n3. ' + S[2].h + '\nInme se kitne statements sahi hain?');
   }
   var CODES = ['1 only', '2 only', '3 only', '1 and 2 only', '2 and 3 only', '1 and 3 only', '1, 2 and 3'];
   for (var d = 0; d < 380; d++) {
@@ -460,7 +470,7 @@ var TA = (function () {
     S2.forEach(function (x, i) { if (x.ok) idx.push(i + 1); });
     if (!idx.length) continue;
     var lab = idx.length === 3 ? '1, 2 and 3' : idx.length === 2 ? idx[0] + ' and ' + idx[1] + ' only' : idx[0] + ' only';
-    add(S2[0].p[0], 'Codes', 'Consider the following statements:\n1. ' + S2[0].t + '\n2. ' + S2[1].t + '\n3. ' + S2[2].t + '\nWhich of the statements given above is/are correct?', lab, pick(CODES, 3, r12, [lab]), S2.map(function (x, i) { return (i + 1) + ': ' + (x.ok ? 'correct' : 'incorrect — ' + x.p[1]); }).join(' | '), 9000 + d);
+    add(S2[0].p[0], 'Codes', 'Consider the following statements:\n1. ' + S2[0].t + '\n2. ' + S2[1].t + '\n3. ' + S2[2].t + '\nWhich of the statements given above is/are correct?', lab, pick(CODES, 3, r12, [lab]), S2.map(function (x, i) { return (i + 1) + ': ' + (x.ok ? 'correct' : 'incorrect — ' + x.p[1]); }).join(' | '), 9000 + d, 'Ye statements dekho:\n1. ' + S2[0].h + '\n2. ' + S2[1].h + '\n3. ' + S2[2].h + '\nUpar diye statements me se kaunsa/kaunse sahi hain?');
   }
 
   return { Q: Q, SEC: SEC, GROUPS: GROUPS, count: Q.length };

@@ -39,6 +39,7 @@ label{font-size:13px;color:var(--mut)}.row{display:flex;gap:8px;flex-wrap:wrap;a
 .opt.good{background:#0f3a22;border-color:var(--ok)}.opt.wrong{background:#3a1414;border-color:var(--bad)}
 .hud{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}.hud span{background:#16213a;padding:4px 10px;border-radius:10px}
 .bar{height:6px;background:#16213a;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.hq{display:block;color:#a5b4fc;font-weight:500;font-size:15px;margin-top:8px;font-style:italic}.oh{display:block;color:#a5b4fc;font-size:13px;margin-top:3px}
 .exp{background:#0d1d33;border-left:3px solid var(--ac);padding:8px 12px;border-radius:8px;margin-top:8px;font-size:14px}
 .modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:20px 10px}
 .modal.on{display:flex}.modal .card{max-width:560px;width:100%}
@@ -52,7 +53,7 @@ iframe.prev{width:100%;height:260px;border:1px solid var(--line);border-radius:1
 .legal h3{margin-top:18px}.badge{display:inline-block;margin:3px;padding:4px 9px;border-radius:9px;background:#1b2742;font-size:12px}
 .post{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.post img,.post iframe{max-width:100%}
 pre{white-space:pre-wrap;background:#0b1426;padding:10px;border-radius:10px;overflow:auto}
-@media (max-width:600px){.q{font-size:16px}.kpi{font-size:22px}}
+@media (max-width:600px){.top{flex-wrap:wrap}.brand{white-space:nowrap;font-size:14px}#lang{max-width:150px}.q{font-size:16px}.kpi{font-size:22px}}
 </style>
 <style id="customCss"></style>
 </head>
@@ -252,12 +253,268 @@ pre{white-space:pre-wrap;background:#0b1426;padding:10px;border-radius:10px;over
 </div></div>
 
 <div class="toast" id="toast"></div>
+<script>/* Hinglish layer for the MCQ bank. Legal terms are kept in English on purpose (exam me wahi likhe aate hain).
+   F[i] ↔ fact i in bank.js; TF[i] ↔ TFP pair i ([true, false]). build.js checks the counts match. */
+var HG = {
+F: [
+'Telecommunications Act, 2023 kahan tak lagu (extend) hota hai?',
+'Telecommunications Act, 2023 kab se lagu hoga — yeh date kaun appoint karta hai?',
+'Section 1(3) ke under kya alag-alag provisions ke liye alag dates appoint ho sakti hain?',
+'Telecommunications Act, 2023 saal 2023 ka kaunsa Act number hai?',
+'Sections 1, 2, 10–30, 42–44, 46, 47, 50–58, 61 aur 62 kis date se lagu kiye gaye?',
+'Sections 6–8, 48 aur 59(b) kis date se lagu kiye gaye?',
+'Sections 6–8, 48 aur 59(b) kis notification number se lagu hue?',
+'Sections 1, 2 aur 10–30 (aur baaki) kis notification number se lagu hue?',
+'Section 2 me "authorisation" ka matlab hai Act ke under di gayi permission — kis cheez ke liye?',
+'Section 2(g) ki "message" definition me inme se kya NAHI likha hai?',
+'Section 2(m) me "radio waves" space me kaise propagate hoti hain?',
+'Section 2(o) me "spectrum" ka matlab kya hai?',
+'Section 2(p) me "telecommunication" me kis-kis zariye se transmission aata hai?',
+'Section 2(q) me "telecommunication equipment" me kya shamil (include) hai?',
+'Section 2(s) me "telecommunication network" me kya shamil hai?',
+'Section 2(t) me "telecommunication service" ka matlab kya hai?',
+'Section 2(u) me "user" ki definition se kaun bahar (excluded) hai?',
+'"Critical telecommunication infrastructure" kis provision ke reference se define hai?',
+'"National Frequency Allocation Plan" ki guidelines kaun issue karta hai?',
+'"Telecommunication identifier" kis-kis ko uniquely identify kar sakta hai?',
+'Telecom services dene ka authorisation kaun deta hai?',
+'Section 3(1) ke under authorisation kis kaam ke liye zaroori hai?',
+'Section 3(3) me authorisation se exemption kab di ja sakti hai?',
+'Appointed day se pehle Indian Telegraph Act, 1885 ke under di gayi exemptions ka kya hoga?',
+'Jis purane licence me koi fixed validity NAHI hai, woh appointed day se kitne samay chal sakta hai?',
+'Jis purane licence me fixed validity HAI, uska kya hoga?',
+'Section 3(7) me notified service providers customers ko kaise identify karenge?',
+'Authorised entities ke use ke liye telecommunication identifiers kaun allot karta hai?',
+'Section 3(9) me international bodies ke identifiers tab use ho sakte hain jab woh bodies…',
+'Merger ya demerger se bani nayi entity ko kya comply karna hoga?',
+'Section 4(1) me Central Government spectrum ko kis roop me hold karti hai?',
+'Section 4(4) me telecom ke liye spectrum assign karne ka default tareeka kya hai?',
+'Administrative process se spectrum kin entries ke liye assign hota hai?',
+'Section 4(4) me "administrative process" ka matlab?',
+'Section 4(4) me "auction" ka matlab?',
+'Section 4(5) me First Schedule kis maksad (purpose) se amend ho sakta hai?',
+'Section 4(5) me First Schedule amend karne wali notification ka kya karna zaroori hai?',
+'Appointed day se pehle administratively assign hua spectrum kitne samay valid rahega?',
+'Appointed day se pehle auction se assign hua spectrum…',
+'Spectrum use karne wale kisi bhi person ko kya chahiye?',
+'Section 5 me spectrum ka "harmonisation" matlab?',
+'Section 5 me "re-farming" matlab?',
+'Section 6 spectrum ka use kis tarah karne deta hai?',
+'Section 7(1) me already-assigned spectrum ka hissa paane wali extra entity ko kya kehte hain?',
+'Section 7 ke secondary assignment me original holder ko kya kehte hain?',
+'Section 7(1) me secondary assignment sirf kab allowed hai?',
+'Section 7(2) me unutilised spectrum terminate karne se pehle Government ko kya karna hoga?',
+'Section 8(2) assigned spectrum ke liye inme se kya allow karta hai?',
+'Section 8(1) ka monitoring aur enforcement mechanism kaise establish hota hai?',
+'Authorisation baad me revoke ho jaye to di gayi fees…',
+'Section 9 refund kab rokta hai — jab authorisation ya assignment…',
+'Section 10(a) me "facility provider" ka matlab?',
+'Section 10(b) me inme se "public entity" kaun hai?',
+'Section 10(c) me "public property" me kya shamil hai?',
+'Public property par right of way ke liye application kisko di jaati hai?',
+'Public entity agar right-of-way application reject kare to woh kaisi honi chahiye?',
+'Public property ko nuksaan (damage) ho to facility provider, public entity ke option par, kya karega?',
+'Public property par right of way ka compensation aur administrative kharcha…',
+'Private property (section 11 ke bahar) par right of way kaise milta hai?',
+'Private owner right of way na de to section 12(6) me public interest me kaun permit kar sakta hai?',
+'Section 11 ya 12 ke under right of way kaise grant hona chahiye?',
+'Section 14 me property par laga telecom network…',
+'Property par laga telecom network kis cheez ke subject nahi hota?',
+'Public entity telecom network ko seal ya zabardasti band kab kar sakti hai?',
+'Jahan network laga hai us property me facility provider ko kaunsa right milta hai?',
+'Section 15 ke common ducts aur cable corridors facility providers ko kis basis par milenge?',
+'Facility provider network relocate karne ki requisition na maane to owner kahan apply kar sakta hai?',
+'Section 16(5) me relocation/alteration par District Magistrate ka order kaisa hota hai?',
+'Telecom network ko nuksaan pahuncha sakne wala kaam karne se pehle person ko kya karna hoga?',
+'Kisi ko chot (injury) ke turant khatre se bachane ke liye bona fide di gayi notice ko kya maana jata hai?',
+'Section 17(4) me District Magistrate kisi ko property ke use se kitne samay tak rok sakta hai?',
+'Sections 11(6), 12(2), 12(4) aur 17(5) ke compensation disputes kaun decide karta hai?',
+'Right of Way Chapter ke baaki disputes exclusively kaun resolve karta hai?',
+'Section 18 me District Magistrate ya District Judge ka decision kaisa hota hai?',
+'Section 18(4) facility provider ka diya compensation wapas lene ka right kaise bachata hai?',
+'Section 19(b) me telecom services ke standards kiske anuroop (in consonance) hone chahiye?',
+'Section 19 ke standards me kaunsa subject expressly covered hai?',
+'Public emergency me telecom service ka temporary possession kaun le sakta hai?',
+'Section 20(1) me "public emergency" me expressly kya shamil hai?',
+'Section 20(1)(b) ke hisaab se emergency me authorised response users ke messages…',
+'Section 20(2) ke interception orders me reasons kaise hone chahiye?',
+'Section 20(2) me interception ka ground inme se kaunsa NAHI hai?',
+'Accredited correspondents ke press messages ka interception sirf kab ho sakta hai?',
+'Section 20(2)(b) kya allow karta hai?',
+'Section 21 ke national security measures kaun le sakta hai?',
+'Section 21(d) telecom equipment ki kharid sirf kahan se karne deta hai?',
+'Section 21 kis situation me invoke ho sakta hai?',
+'Section 22(2) me "traffic data" me kis cheez se juda data aata hai?',
+'Network ko Critical Telecommunication Infrastructure tab declare kar sakte hain jab uske disruption ka gehra asar ho…',
+'Critical Telecommunication Infrastructure kaise declare hota hai?',
+'Section 23 me Central Government authorised entity ko kya direct kar sakti hai?',
+'Digital Bharat Nidhi ne kis fund ki jagah li?',
+'Universal Service Obligation Fund kis Act ke under bana tha?',
+'Financial year ke end me Digital Bharat Nidhi ka balance…',
+'Purane licences ke under USO ke liye payable amounts ko kya maana jayega?',
+'Digital Bharat Nidhi ke paise sabse pehle kahan credit hote hain?',
+'Section 25 me Digital Bharat Nidhi ka ek objective kya hai?',
+'Section 25(a) me universal service kin areas ko target karti hai?',
+'Digital Bharat Nidhi ka administration kaise hota hai?',
+'Section 27 me "regulatory sandbox" kya hai?',
+'Regulatory sandboxes kis cheez ko badhava dene ke liye banaye jaate hain?',
+'Section 28(1) me "specified message" woh hai jo…',
+'Message "specified message" tab bhi hai chahe offer kiye goods/opportunity…',
+'Users ko bina consent specified messages na milen — iske register ka naam kya hai?',
+'Section 28(3) me services dene wali authorised entities ko kya banana hoga?',
+'Section 28(2) ke user-protection measures kiske anuroop hone chahiye?',
+'Section 29 me users ki duty kya hai?',
+'Section 30 ka online dispute resolution kin ke beech hai?',
+'Section 30 kis Act ke consumer rights ko affect nahi karta?',
+'Online dispute resolution mechanism me participation kaisa hai?',
+'Authorisation/assignment terms todne par civil penalties kahan specified hain?',
+'Section 32(2) me authorisation ka suspension, curtailment ya revocation final kaun decide karta hai?',
+'Section 32(2) ka suspension ya revocation kab reverse ho sakta hai?',
+'Section 32(3) me civil penalty tay karne ka ek factor kya hai?',
+'Section 33 ke contraventions aur unki maximum civil penalties kahan specified hain?',
+'Section 33 ke contraventions par Adjudicating Officer inquiry kis aadhar par kar sakta hai?',
+'Third Schedule kis par lagu hoti hai?',
+'Section 34(1) me notice se PEHLE di gayi voluntary undertaking accept hone par kya hota hai?',
+'Section 34(4) me hearing ke DAURAN di gayi voluntary undertaking ko kya maana jata hai?',
+'Section 34 ki voluntary undertaking section 32 ya kiske contraventions ke liye available hai?',
+'Entity apni voluntary undertaking follow na kare to AO kya kar sakta hai?',
+'Voluntary undertaking me kis baat ki undertaking shamil ho sakti hai?',
+'Adjudicating Officer Central Government ka kis rank se neeche ka officer nahi ho sakta?',
+'Designated Appeals Committee ke members kis rank se neeche ke nahi ho sakte?',
+'Designated Appeals Committee me appeal kitne din me file karni hai?',
+'AO aur Designated Appeals Committee ka kaam jahan tak ho sake kaisa hoga?',
+'AO aur DAC ki proceedings kin sections ke under judicial proceedings maani jaati hain?',
+'AO aur DAC ke paas kiske barabar powers hain?',
+'AO ya DAC ke orders kis tarah executable hain?',
+'Section 32 wale matters me DAC ke order ki appeal kahan jaati hai?',
+'Section 39 me TDSAT ko appeal ki time limit kya hai?',
+'TDSAT, TRAI Act, 1997 ke kis section ke under bana hai?',
+'Section 33 wale matters me DAC ke order ki appeal kahan jaati hai?',
+'Section 41 kiski jurisdiction rokta (bar) hai?',
+'CrPC, 1973 ke bawajood section 42 ke saare offences kaise hain?',
+'Act ke offences ka trial kis court se neeche ki court nahi kar sakti?',
+'Critical infrastructure ke ALAWA telecom network ko nuksaan pahunchane par kya lagta hai?',
+'Section 42(2) me "personation" ka matlab IPC ke kis section jaisa hai?',
+'Section 42(2) me "data of an authorised entity" me kya shamil hai?',
+'Section 21 ke measures jaan-boojh kar todne par saza ke alawa Central Government kya kar sakti hai?',
+'Act ke offence ka abettor (agar offence uske kaaran hua) kis saza ka hakdaar hai?',
+'Section 43 me search kahan-kahan ho sakti hai?',
+'Section 43 me premises ki search kaun kar sakta hai?',
+'Section 44 me authorised entity se information kis silsile me maangi ja sakti hai?',
+'Section 44 me information maangne wala officer kaisa hona chahiye?',
+'Section 45 authorised entities ko kisko security interest dene deta hai?',
+'Vessels par radio equipment chalane ka certification kis Act me registered vessels ke liye hai?',
+'Aircraft par radio equipment chalane ka certification kis Act me registered aircraft ke liye hai?',
+'Section 47 me "amateur services" kis tarah ki jaati hain?',
+'Amateur station operators ka certification kis tareeke se diya ja sakta hai?',
+'Telecommunication block karne wale equipment ko rakhna ya use karna…',
+'Chapters VIII ya IX ki penalties kaisi hain?',
+'India ke bahar hua offence par Act tab lagu hai jab usme shamil ho…',
+'Section 51 me good faith me kiye kaam ki protection kisko milti hai?',
+'Section 52(2) me Act aur kisi doosre law me conflict ho to kya hoga?',
+'Section 53 me Act ka implementation kaisa hoga?',
+'Section 54 authorised entity ke employees ko kin records ko prove karne ke liye majboor hone se bachata hai?',
+'Section 54 me employee ko phir bhi kab bulaya ja sakta hai?',
+'Continental Shelf aur EEZ me authorisations kis law ke subject hain?',
+'Section 56(1) me rules notification se aur kis condition ke saath bante hain?',
+'Har rule aur Schedule amendment Parliament ke dono Houses me kul kitne samay ke liye rakha jata hai?',
+'Second ya Third Schedule amend karke tay penalty kitne se zyada nahi ho sakti?',
+'Section 57 ka Schedule amendment kab se effect leta hai?',
+'Section 58 me difficulties door karne ka order kitne samay baad nahi ban sakta?',
+'Section 58 ka order ke saath kya karna zaroori hai?',
+'Section 59 kis Act ko amend karta hai?',
+'2023 amendment ke baad government servant TRAI Chairperson tabhi ban sakta hai jab woh kis post par raha ho?',
+'2023 amendment ke baad government servant TRAI Member tabhi ban sakta hai jab woh kis post par raha ho?',
+'Non-government person ko TRAI Chairperson banne ke liye kam se kam kitna experience chahiye?',
+'Non-government person ko TRAI Member banne ke liye kam se kam kitna experience chahiye?',
+'Section 59 ke amendment ke baad back-reference par TRAI ko further recommendations kitne din me deni hain?',
+'Section 59 TRAI ko authorised entities ko kis cheez se rokne ka direction dene ki power deta hai?',
+'Amendment ke baad TDSAT 2023 Act ke kis section ki appeals sunta hai?',
+'Section 60(1) kya repeal karta hai?',
+'Indian Telegraph Act, 1885 ka Part III kis Act ke section 164 ki transmission lines par lagu rehta hai?',
+'Section 60(2) me repealed Acts ke under diye licences ko kya maana jayega?',
+'Section 61 me Indian Telegraph Act, 1885 ke rules kab tak chalte rahenge?',
+'Section 62 appointed day se pehle ke kin actions ko validate karta hai?'
+],
+TF: [
+['Act India ke bahar kisi bhi person ke offence par, Act ke hisaab se, lagu ho sakta hai.','Act ka India ke bahar hue kisi offence par koi application nahi hai.'],
+['Radio equipment rakhne ke liye authorisation zaroori hai.','Radio equipment rakhne ke liye authorisation zaroori nahi hai.'],
+['Bina fixed validity wale purane licences appointed day se 5 saal chal sakte hain.','Bina fixed validity wale purane licences appointed day se 10 saal chal sakte hain.'],
+['Authorised entities law ke subject merger, demerger ya acquisition kar sakti hain.','Authorised entities ke liye merger ya demerger poori tarah mana hai.'],
+['Notified service providers ko customers ki verifiable biometric identification karni hogi.','Act telecom customers ki biometric identification mana karta hai.'],
+['Spectrum auction se assign hota hai, sivay First Schedule ki entries ke.','Spectrum hamesha administrative process se assign hota hai, sivay First Schedule ki entries ke.'],
+['Central Government logon ki taraf se spectrum ki owner hai.','TRAI logon ki taraf se spectrum ka owner hai.'],
+['First Schedule amend karne wali notification Parliament ke dono Houses me rakhi jayegi.','First Schedule amend karne wali notification Parliament me rakhna zaroori nahi.'],
+['Appointed day se pehle administratively assign spectrum 5 saal ya expiry tak — jo pehle ho — valid rahega.','Appointed day se pehle administratively assign spectrum 5 saal ya expiry tak — jo baad me ho — valid rahega.'],
+['Re-farming matlab frequency range ko alag use ke liye repurpose karna.','Re-farming matlab frequency range ko same use ke liye rearrange karna.'],
+['Secondary assignment se primary assignee ko harmful interference nahi honi chahiye.','Secondary assignment se primary assignee ko harmful interference ho sakti hai.'],
+['Unutilised spectrum assignee ko sunwai ka mauka dekar terminate ho sakta hai.','Unutilised spectrum bina assignee ko sune terminate ho sakta hai.'],
+['Spectrum ki sharing, trading, leasing aur surrender permit ho sakti hai.','Act spectrum ki trading aur leasing poori tarah mana karta hai.'],
+['Authorisation revoke hone par fees ka refund nahi milta.','Authorisation revoke hone par poori fees refund milti hai.'],
+['Right of Way Chapter ke liye local authority ek public entity hai.','Local authority public entity ki definition se bahar hai.'],
+['Public entity right-of-way application ko likhe hue reasonable grounds par hi reject kar sakti hai.','Public entity bina koi reason likhe right-of-way application reject kar sakti hai.'],
+['Private property par right of way, aapas me tay consideration wale agreement se milta hai.','Private property par right of way bina kisi consideration ke free milta hai.'],
+['Right of way non-discriminatory tareeke se dena hoga.','Right of way niyam ke taur par sirf ek facility provider ko exclusive diya ja sakta hai.'],
+['Property par laga telecom network property tax ke liye property ka hissa nahi hai.','Property par laga telecom network property tax ke liye property ka hissa hai.'],
+['Facility provider ko property me use ke right ke alawa koi right, title ya interest nahi milta.','Tower jahan laga hai, facility provider us property ka co-owner ban jata hai.'],
+['Common ducts aur cable corridors open access basis par milte hain.','Common ducts aur cable corridors sirf BSNL ke liye reserved hain.'],
+['Facility provider requisition par relocate na kare to owner District Magistrate ke paas ja sakta hai.','Facility provider requisition par relocate na kare to owner ko TDSAT jaana hoga.'],
+['District Magistrate telecom network me dakhal ko 1 mahine se zyada nahi rok sakta.','District Magistrate telecom network me dakhal ko 1 saal tak rok sakta hai.'],
+['Right of Way Chapter ke compensation disputes District Judge decide karta hai.','Right of Way Chapter ke compensation disputes TDSAT decide karta hai.'],
+['Telecom me encryption aur data processing ke standards notify ho sakte hain.','Act cyber security ke standards allow nahi karta.'],
+['Public emergency me State Government telecom service ka temporary possession le sakti hai.','Public emergency me sirf TRAI telecom service ka temporary possession le sakta hai.'],
+['Accredited correspondents ke press messages intercept nahi hote jab tak section 20(2)(a) me prohibit na ho.','Accredited correspondents ke press messages bina roke-tok intercept ho sakte hain.'],
+['Section 20(2) ke interception orders me reasons likhna zaroori hai.','Section 20(2) ke interception orders me koi reason zaroori nahi.'],
+['Central Government sirf trusted sources se kharid (procurement) mandatory kar sakti hai.','Act telecom equipment ke sources par koi rok lagane se mana karta hai.'],
+['Critical Telecommunication Infrastructure Official Gazette me notification se declare hota hai.','Critical Telecommunication Infrastructure TRAI regulation se declare hota hai.'],
+['Universal Service Obligation Fund ab Digital Bharat Nidhi ban gaya.','Digital Bharat Nidhi ne National Investment Fund ki jagah li.'],
+['Digital Bharat Nidhi ka balance financial year ke end me lapse nahi hota.','Digital Bharat Nidhi ka balance har financial year ke end me lapse ho jata hai.'],
+['Digital Bharat Nidhi ki receipts pehle Consolidated Fund of India me credit hoti hain.','Digital Bharat Nidhi ki receipts pehle Contingency Fund of India me credit hoti hain.'],
+['Regulatory sandbox me limited users aur specified period hota hai.','Regulatory sandbox saare users par hamesha ke liye lagu hota hai.'],
+['Users ko specified messages se bachane ke liye "Do Not Disturb" register rakha ja sakta hai.','Act "Do Not Disturb" register khatam karta hai.'],
+['Promotional message specified message hai chahe offer ki gayi opportunity real na ho.','Promotional message tabhi specified message hai jab offer ki gayi opportunity real ho.'],
+['Identity establish karte waqt user kisi aur ka roop (impersonate) nahi dharega.','Agar nuksaan na ho to user kisi aur ka roop dhar sakta hai.'],
+['Section 30 Consumer Protection Act, 2019 ke rights ko affect nahi karta.','Section 30 Consumer Protection Act, 2019 ke remedies ko khatam karta hai.'],
+['Adjudicating Officer sirf suspension/revocation ki recommendation karta hai; decision Central Government leti hai.','Adjudicating Officer khud authorisation ko final revoke karta hai.'],
+['Adjudicating Officer Third Schedule ke contraventions par suo motu action le sakta hai.','Adjudicating Officer kabhi suo motu action nahi le sakta.'],
+['Notice se pehle accept hui voluntary undertaking Chapter ki proceedings rok deti hai.','Notice se pehle accept hui voluntary undertaking penalty double kar deti hai.'],
+['Adjudicating Officer Joint Secretary rank se neeche nahi hota.','Adjudicating Officer Additional Secretary rank se neeche nahi hota.'],
+['Designated Appeals Committee ke members Additional Secretary rank se neeche nahi hote.','Designated Appeals Committee ke members Joint Secretary rank se neeche nahi hote.'],
+['Designated Appeals Committee me appeal 30 din me hoti hai.','Designated Appeals Committee me appeal 90 din me hoti hai.'],
+['AO aur DAC ke paas civil court jaisi powers hain.','AO aur DAC ke paas Sessions Court ki powers hain.'],
+['Section 32 matters me DAC ke order ki appeal TDSAT me jaati hai.','Section 32 matters me DAC ke order ki appeal civil court me jaati hai.'],
+['Section 33 matters me DAC ke order ki appeal civil court me jaati hai.','Section 33 matters me DAC ke order ki appeal TDSAT me jaati hai.'],
+['Section 42 ke saare offences cognizable aur non-bailable hain.','Section 42 ke saare offences non-cognizable aur bailable hain.'],
+['Message ka unauthorised interception 3 saal tak ki jail ya ₹2 crore tak fine ya dono se dandniya hai.','Message ka unauthorised interception 7 saal tak ki jail se dandniya hai.'],
+['Telecommunication identifiers se chhed-chhad (tampering) par ₹50 lakh tak fine hai.','Telecommunication identifiers se chhed-chhad (tampering) par ₹10 crore tak fine hai.'],
+['Non-critical telecom network ko nuksaan par compensation aur ₹50 lakh tak fine lagta hai.','Non-critical telecom network ko nuksaan par 3 saal ki compulsory jail hai.'],
+['CMM ya CJM first class se neeche ki court Act ke offences ka trial nahi karegi.','Second class Judicial Magistrate Act ke offences ka trial kar sakta hai.'],
+['Pending ya apprehended civil/criminal proceedings ke liye information maangi ja sakti hai.','Information sirf final conviction ke baad hi maangi ja sakti hai.'],
+['Amateur services bina kisi paise ke laabh (pecuniary interest) ke hoti hain.','Amateur services profit ke liye commercial radio services hain.'],
+['Signal-blocking equipment ka use bina permission mana hai.','Koi bhi signal-blocking equipment free me use kar sakta hai.'],
+['India me located telecom networks se jude, India ke bahar ke acts par bhi Act lagu hota hai.','India ke bahar kiye acts par Act kabhi lagu nahi hota.'],
+['Doosre law se conflict hone par Telecommunications Act, 2023 prevail karta hai.','Doosre law se conflict hone par hamesha doosra law prevail karta hai.'],
+['Act ka implementation digital by design hoga.','Act ka implementation paper-based hona chahiye.'],
+['Rules previous publication ki condition ke saath bante hain.','Rules bina kisi previous publication ke bante hain.'],
+['Schedules amend karke tay penalties ₹10 crore se zyada nahi ho sakti.','Schedules amend karke tay penalties ₹1 crore se zyada nahi ho sakti.'],
+['Difficulties door karne ki power commencement ke 3 saal baad khatam ho jaati hai.','Difficulties door karne ki power kabhi khatam nahi hoti.'],
+['Non-government TRAI Chairperson ko kam se kam 30 saal ka professional experience chahiye.','Non-government TRAI Chairperson ko kam se kam 10 saal ka professional experience chahiye.'],
+['Indian Wireless Telegraphy Act, 1933 ko 2023 Act ne repeal kar diya.','Indian Wireless Telegraphy Act, 1933 2023 Act ke baad bhi lagu hai.'],
+['Telegraph Act, 1885 ka Part III Electricity Act, 2003 ke section 164 ke liye chalta rahega.','Telegraph Act, 1885 ka Part III Electricity Act samet har purpose ke liye repeal ho gaya.'],
+['Repealed Acts ke rules, agar inconsistent nahi, to supersede hone tak chalte rahenge.','Repealed Acts ke saare rules turant lapse ho jaate hain.']
+],
+LIST: {2:'section 2(g) ki "message" definition',19:'section 19 (standards ke subjects)',21:'section 21 (national security measures)',25:'section 25 (Digital Bharat Nidhi ke objectives)',32:'section 32(3) (civil penalty ke factors)',10:'section 10(b) ("public entity" ka matlab)',20:'section 20(2) (interception/suspension ke grounds)',22:'section 22(3) (Critical Telecommunication Infrastructure ka impact test)',47:'section 47 ("amateur services" ke purposes)',3:'section 3(1) (jin kaamon me authorisation chahiye)',11:'section 11(2) (public property par allowed kaam)'},
+UI: { home: 'Home / Ghar', play: 'Play / Khelo', pass: 'Day Pass', updates: 'Updates', legal: 'Legal & Privacy / Kanooni', admin: 'Admin', back: 'Back / Peeche', start: 'Start Playing / Khelna shuru karo', buy: 'Get Day Pass / Day Pass lo', login: 'Visitor login', name: 'Name / Naam', phone: 'Mobile (10 digits / 10 ank)', address: 'Address / Pata', loginBtn: 'Login karo', access: 'Your access / Aapka access', stats: 'Your stats / Aapke stats', next: 'Next / Agla', quit: 'Quit / Band karo', consent: 'I consent / Main sahmati deta/deti hoon: mera naam, mobile aur pata sirf login, pass aur support ke liye use ho (Privacy Policy, DPDP Act, 2023). Consent kabhi bhi wapas le sakte hain.' }
+};
+if (typeof module !== 'undefined') module.exports = HG;
+</script>
 <script>/* Telecommunications Act, 2023 (Act 44 of 2023) — MCQ bank.
    Every fact below is taken from the bare-Act text (India Code, IN_IndiaCode_2023-44),
    copy kept in src/act-source.txt. Schedule amounts are NOT in that source, so no
    question asks for a Schedule penalty figure. */
 var TA = (function () {
   'use strict';
+  var HG = (typeof module !== 'undefined' && typeof require === 'function') ? require('./hinglish.js') : window.HG;
   // ---------- seeded RNG (stable question IDs) ----------
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function shuffle(a, r) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -578,49 +835,58 @@ var TA = (function () {
 
   // ---------- Generator ----------
   var Q = [], seen = {};
-  function add(s, type, q, ans, wrong, note, seed) {
+  var OH = { 'True': 'Sahi', 'False': 'Galat', 'Only one': 'Sirf ek', 'Only two': 'Sirf do', 'All three': 'Teeno', 'None': 'Koi nahi',
+    'Statement I is correct, Statement II is incorrect': 'Statement I sahi, Statement II galat', 'Statement I is incorrect, Statement II is correct': 'Statement I galat, Statement II sahi',
+    'Both statements are correct': 'Dono sahi', 'Both statements are incorrect': 'Dono galat' };
+  TFP.forEach(function (p, i) { OH[p[1]] = HG.TF[i][0]; OH[p[2]] = HG.TF[i][1]; });
+  function th(p) { var i = TFP.indexOf(p); return HG.TF[i]; } // [trueH, falseH]
+  function add(s, type, q, ans, wrong, note, seed, hq) {
     var key = q + '|' + ans;
     if (seen[key]) return; seen[key] = 1;
     var r = rng(seed || Q.length + 7);
     var opts = shuffle([ans].concat(wrong.slice(0, 3)), r);
-    Q.push({ id: Q.length + 1, s: s, g: grp(s), t: type, q: q, o: opts, a: opts.indexOf(ans), n: note || ('Section ' + s) });
+    var item = { id: Q.length + 1, s: s, g: grp(s), t: type, q: q, o: opts, a: opts.indexOf(ans), n: note || ('Section ' + s) };
+    if (hq) item.hq = hq;
+    var ho = opts.map(function (o) { return OH[o]; });
+    if (ho.every(Boolean)) item.ho = ho;
+    Q.push(item);
   }
   var secNums = Object.keys(SEC).map(Number);
   function secLabel(n) { return 'Section ' + n; }
 
   // 1. Hand facts
-  F.forEach(function (f, i) { add(f[0], 'Fact', f[1], f[2], f[3], f[4] + ' — Telecommunications Act, 2023', 1000 + i); });
+  F.forEach(function (f, i) { add(f[0], 'Fact', f[1], f[2], f[3], f[4] + ' — Telecommunications Act, 2023', 1000 + i, HG.F[i]); });
 
   // 2. Section ↔ title (4 phrasings each, different distractor sets)
   secNums.forEach(function (n) {
     var r = rng(n * 31);
     var titles = secNums.map(function (k) { return SEC[k]; });
-    add(n, 'Section', 'Section ' + n + ' of the Telecommunications Act, 2023 deals with:', SEC[n], pick(titles, 3, r, [SEC[n]]), 'Heading of s.' + n, n * 11);
-    add(n, 'Section', 'Which section of the Telecommunications Act, 2023 is titled "' + SEC[n] + '"?', secLabel(n), pick(secNums.map(secLabel), 3, r, [secLabel(n)]), 'Heading of s.' + n, n * 13);
+    add(n, 'Section', 'Section ' + n + ' of the Telecommunications Act, 2023 deals with:', SEC[n], pick(titles, 3, r, [SEC[n]]), 'Heading of s.' + n, n * 11, 'Section ' + n + ' kis vishay se juda hai?');
+    add(n, 'Section', 'Which section of the Telecommunications Act, 2023 is titled "' + SEC[n] + '"?', secLabel(n), pick(secNums.map(secLabel), 3, r, [secLabel(n)]), 'Heading of s.' + n, n * 13, 'Kis section ka title "' + SEC[n] + '" hai?');
     var near = secNums.filter(function (k) { return k !== n && Math.abs(k - n) <= 4; }).map(secLabel);
-    add(n, 'Section', 'Identify the correct section: "' + SEC[n] + '"', secLabel(n), pick(near, 3, r, []), 'Heading of s.' + n, n * 17);
+    add(n, 'Section', 'Identify the correct section: "' + SEC[n] + '"', secLabel(n), pick(near, 3, r, []), 'Heading of s.' + n, n * 17, 'Sahi section pehchano: "' + SEC[n] + '"');
     var nearT = secNums.filter(function (k) { return k !== n && Math.abs(k - n) <= 5; }).map(function (k) { return SEC[k]; });
-    add(n, 'Section', 'In the Telecommunications Act, 2023, the heading of section ' + n + ' is:', SEC[n], pick(nearT, 3, r, []), 'Heading of s.' + n, n * 19);
+    add(n, 'Section', 'In the Telecommunications Act, 2023, the heading of section ' + n + ' is:', SEC[n], pick(nearT, 3, r, []), 'Heading of s.' + n, n * 19, 'Section ' + n + ' ki heading kya hai?');
   });
 
   // 3. Definitions both ways (+ clause letter)
   DEF.forEach(function (d, i) {
     var r = rng(500 + i), others = DEF.filter(function (x) { return x !== d; });
-    add(2, 'Definition', 'Under section 2(' + d[0] + '), "' + d[1] + '" means:', d[2], pick(others.map(function (x) { return x[2]; }), 3, r, []), 's.2(' + d[0] + ')', 600 + i);
-    add(2, 'Definition', 'Which term is defined in section 2 as "' + d[2] + '"?', d[1], pick(others.map(function (x) { return x[1]; }), 3, r, []), 's.2(' + d[0] + ')', 700 + i);
-    add(2, 'Definition', 'The term "' + d[1] + '" is defined in which clause of section 2?', 'Clause (' + d[0] + ')', pick(others.map(function (x) { return 'Clause (' + x[0] + ')'; }), 3, r, []), 's.2(' + d[0] + ')', 800 + i);
+    add(2, 'Definition', 'Under section 2(' + d[0] + '), "' + d[1] + '" means:', d[2], pick(others.map(function (x) { return x[2]; }), 3, r, []), 's.2(' + d[0] + ')', 600 + i, 'Section 2(' + d[0] + ') me "' + d[1] + '" ka matlab kya hai?');
+    add(2, 'Definition', 'Which term is defined in section 2 as "' + d[2] + '"?', d[1], pick(others.map(function (x) { return x[1]; }), 3, r, []), 's.2(' + d[0] + ')', 700 + i, 'Section 2 me kaunsa term "' + d[2] + '" ke roop me define hai?');
+    add(2, 'Definition', 'The term "' + d[1] + '" is defined in which clause of section 2?', 'Clause (' + d[0] + ')', pick(others.map(function (x) { return 'Clause (' + x[0] + ')'; }), 3, r, []), 's.2(' + d[0] + ')', 800 + i, '"' + d[1] + '" section 2 ke kis clause me define hai?');
   });
 
   // 4. Commencement checks
-  C1.forEach(function (n, i) { add(n, 'Commencement', 'Section ' + n + ' (' + SEC[n] + ') was brought into force with effect from:', '26 June 2024', ['5 July 2024', '24 December 2023', '1 January 2025'], 'Footnote to s.1: S.O. 2408(E) dated 26-06-2024', 900 + i); });
-  C2.forEach(function (n, i) { add(n, 'Commencement', 'Section ' + n + ' (' + SEC[n] + ') was brought into force with effect from:', '5 July 2024', ['26 June 2024', '24 December 2023', '1 January 2025'], 'Footnote to s.1: S.O. 2623(E) dated 05-07-2024', 950 + i); });
+  C1.forEach(function (n, i) { add(n, 'Commencement', 'Section ' + n + ' (' + SEC[n] + ') was brought into force with effect from:', '26 June 2024', ['5 July 2024', '24 December 2023', '1 January 2025'], 'Footnote to s.1: S.O. 2408(E) dated 26-06-2024', 900 + i, 'Section ' + n + ' (' + SEC[n] + ') kis date se lagu hua?'); });
+  C2.forEach(function (n, i) { add(n, 'Commencement', 'Section ' + n + ' (' + SEC[n] + ') was brought into force with effect from:', '5 July 2024', ['26 June 2024', '24 December 2023', '1 January 2025'], 'Footnote to s.1: S.O. 2623(E) dated 05-07-2024', 950 + i, 'Section ' + n + ' (' + SEC[n] + ') kis date se lagu hua?'); });
 
   // 5. Rule-making heads, section 56(2)
   RULES.forEach(function (rr, i) {
     var r = rng(1200 + i), others = RULES.filter(function (x) { return x !== rr; });
-    add(56, 'Rules', 'Rules under section 56(2)(' + rr[0] + ') relate to:', rr[1], pick(others.map(function (x) { return x[1]; }), 3, r, []), 's.56(2)(' + rr[0] + ') read with s.' + rr[2], 1300 + i);
-    add(56, 'Rules', 'Section 56(2)(' + rr[0] + ') empowers rules for the matter under which provision?', 'Section ' + rr[2], pick(others.map(function (x) { return 'Section ' + x[2]; }), 3, r, ['Section ' + rr[2]]), 's.56(2)(' + rr[0] + ')', 1400 + i);
-    add(56, 'Rules', 'Rules on "' + rr[1] + '" are made under which clause of section 56(2)?', 'Clause (' + rr[0] + ')', pick(others.map(function (x) { return 'Clause (' + x[0] + ')'; }), 3, r, []), 's.56(2)(' + rr[0] + ')', 1500 + i);
+    add(56, 'Rules', 'Rules under section 56(2)(' + rr[0] + ') relate to:', rr[1], pick(others.map(function (x) { return x[1]; }), 3, r, []), 's.56(2)(' + rr[0] + ') read with s.' + rr[2], 1300 + i, 'Section 56(2)(' + rr[0] + ') ke rules kis vishay se jude hain?');
+    add(56, 'Rules', 'Section 56(2)(' + rr[0] + ') empowers rules for the matter under which provision?', 'Section ' + rr[2], pick(others.map(function (x) { return 'Section ' + x[2]; }), 3, r, ['Section ' + rr[2]]), 's.56(2)(' + rr[0] + ')', 1400 + i, 'Section 56(2)(' + rr[0] + ') kis provision ke matter ke liye rules banane ki power deta hai?');
+    add(56, 'Rules', 'Rules on "' + rr[1] + '" are made under which clause of section 56(2)?', 'Clause (' + rr[0] + ')', pick(others.map(function (x) { return 'Clause (' + x[0] + ')'; }), 3, r, []), 's.56(2)(' + rr[0] + ')', 1500 + i, '"' + rr[1] + '" par rules section 56(2) ke kis clause me bante hain?');
   });
 
   // 6. Offences matrix
@@ -628,16 +894,16 @@ var TA = (function () {
   var TERMS = ['3 years', '7 years', '1 year', '10 years', '6 months'];
   OFF.forEach(function (o, i) {
     var r = rng(1600 + i);
-    add(42, 'Offence', 'Maximum fine for ' + o[0] + ' (section ' + o[1] + '):', o[3], pick(FINES, 3, r, [o[3]]), 's.' + o[1], 1700 + i);
-    add(42, 'Offence', 'Maximum imprisonment for ' + o[0] + ':', o[2], pick(TERMS, 3, r, [o[2]]), 's.' + o[1] + ' (term up to 3 years, or fine, or both)', 1800 + i);
-    add(42, 'Offence', 'Which provision punishes ' + o[0] + '?', 'Section ' + o[1], pick(['Section 42(1)', 'Section 42(2)(a)', 'Section 42(2)(b)', 'Section 42(3)(a)', 'Section 42(3)(c)', 'Section 42(3)(d)', 'Section 42(4)', 'Section 42(5)', 'Section 48', 'Section 33'], 3, r, ['Section ' + o[1]]), 's.' + o[1], 1900 + i);
-    add(42, 'Scenario', 'Case: A person is found ' + o[0] + '. The offence is:', 'Cognizable and non-bailable, punishable up to ' + o[2] + ' or fine up to ' + o[3] + ' or both', pick(['Non-cognizable, fine only up to ₹1 lakh', 'Bailable, punishable up to 7 years', 'Only a civil contravention under the Third Schedule', 'Compoundable with fine up to ₹5,000', 'Cognizable and non-bailable, punishable up to ' + o[2] + ' or fine up to ' + (o[3] === '₹2 crore' ? '₹50 lakh' : '₹2 crore') + ' or both'], 3, r, []), 's.' + o[1] + ' r/w s.42(7)', 2000 + i);
+    add(42, 'Offence', 'Maximum fine for ' + o[0] + ' (section ' + o[1] + '):', o[3], pick(FINES, 3, r, [o[3]]), 's.' + o[1], 1700 + i, 'Is offence ka maximum fine kitna hai: ' + o[0] + ' (section ' + o[1] + ')?');
+    add(42, 'Offence', 'Maximum imprisonment for ' + o[0] + ':', o[2], pick(TERMS, 3, r, [o[2]]), 's.' + o[1] + ' (term up to 3 years, or fine, or both)', 1800 + i, 'Is offence ki maximum jail kitni hai: ' + o[0] + '?');
+    add(42, 'Offence', 'Which provision punishes ' + o[0] + '?', 'Section ' + o[1], pick(['Section 42(1)', 'Section 42(2)(a)', 'Section 42(2)(b)', 'Section 42(3)(a)', 'Section 42(3)(c)', 'Section 42(3)(d)', 'Section 42(4)', 'Section 42(5)', 'Section 48', 'Section 33'], 3, r, ['Section ' + o[1]]), 's.' + o[1], 1900 + i, 'Kaunsa provision is offence ki saza deta hai: ' + o[0] + '?');
+    add(42, 'Scenario', 'Case: A person is found ' + o[0] + '. The offence is:', 'Cognizable and non-bailable, punishable up to ' + o[2] + ' or fine up to ' + o[3] + ' or both', pick(['Non-cognizable, fine only up to ₹1 lakh', 'Bailable, punishable up to 7 years', 'Only a civil contravention under the Third Schedule', 'Compoundable with fine up to ₹5,000', 'Cognizable and non-bailable, punishable up to ' + o[2] + ' or fine up to ' + (o[3] === '₹2 crore' ? '₹50 lakh' : '₹2 crore') + ' or both'], 3, r, []), 's.' + o[1] + ' r/w s.42(7)', 2000 + i, 'Case: Ek person ye karte paya gaya — ' + o[0] + '. Yeh offence kaisa hai?');
   });
 
   // 7. True / False
   TFP.forEach(function (p, i) {
-    add(p[0], 'True/False', 'True or False? ' + p[1], 'True', ['False'], 's.' + p[0], 2100 + i);
-    add(p[0], 'True/False', 'True or False? ' + p[2], 'False', ['True'], 's.' + p[0] + ' — correct position: ' + p[1], 2200 + i);
+    add(p[0], 'True/False', 'True or False? ' + p[1], 'True', ['False'], 's.' + p[0], 2100 + i, 'Sahi ya Galat? ' + HG.TF[i][0]);
+    add(p[0], 'True/False', 'True or False? ' + p[2], 'False', ['True'], 's.' + p[0] + ' — correct position: ' + p[1], 2200 + i, 'Sahi ya Galat? ' + HG.TF[i][1]);
   });
 
   // 8. "Which statement is correct / incorrect?" — combinatorial from verified TF pairs
@@ -645,18 +911,18 @@ var TA = (function () {
   for (var k = 0; k < 520; k++) {
     var i = Math.floor(r8() * TFP.length), p = TFP[i];
     var falses = pick(TFP.filter(function (x) { return x !== p; }), 3, r8, []).map(function (x) { return x[2]; });
-    add(p[0], 'Statement', 'Which one of the following statements about the Telecommunications Act, 2023 is CORRECT?', p[1], falses, 's.' + p[0], 3000 + k);
+    add(p[0], 'Statement', 'Which one of the following statements about the Telecommunications Act, 2023 is CORRECT?', p[1], falses, 's.' + p[0], 3000 + k, 'Telecommunications Act, 2023 ke baare me inme se kaunsa statement SAHI hai?');
     var trues = pick(TFP.filter(function (x) { return x !== p; }), 3, r8, []).map(function (x) { return x[1]; });
-    add(p[0], 'Statement', 'Which one of the following statements about the Telecommunications Act, 2023 is INCORRECT?', p[2], trues, 's.' + p[0] + ' — correct position: ' + p[1], 4000 + k);
+    add(p[0], 'Statement', 'Which one of the following statements about the Telecommunications Act, 2023 is INCORRECT?', p[2], trues, 's.' + p[0] + ' — correct position: ' + p[1], 4000 + k, 'Telecommunications Act, 2023 ke baare me inme se kaunsa statement GALAT hai?');
   }
 
   // 9. Assertion–Reason style built only from true facts of the SAME section (A true, R true, R explains A? — we only ask "both true")
   var r9 = rng(99);
   TFP.forEach(function (p, i) {
-    add(p[0], 'Statements I & II', 'Statement I: ' + p[1] + '\nStatement II: ' + TFP[(i + 7) % TFP.length][2] + '\nWhich is correct?', 'Statement I is correct, Statement II is incorrect', ['Both statements are correct', 'Statement I is incorrect, Statement II is correct', 'Both statements are incorrect'], 'I: s.' + p[0] + '; II false — correct: ' + TFP[(i + 7) % TFP.length][1], 5000 + i);
-    add(p[0], 'Statements I & II', 'Statement I: ' + p[2] + '\nStatement II: ' + TFP[(i + 11) % TFP.length][1] + '\nWhich is correct?', 'Statement I is incorrect, Statement II is correct', ['Both statements are correct', 'Statement I is correct, Statement II is incorrect', 'Both statements are incorrect'], 'I false — correct: ' + p[1], 5100 + i);
-    add(p[0], 'Statements I & II', 'Statement I: ' + p[1] + '\nStatement II: ' + TFP[(i + 13) % TFP.length][1] + '\nWhich is correct?', 'Both statements are correct', ['Statement I is correct, Statement II is incorrect', 'Statement I is incorrect, Statement II is correct', 'Both statements are incorrect'], 's.' + p[0] + ' and s.' + TFP[(i + 13) % TFP.length][0], 5200 + i);
-    add(p[0], 'Statements I & II', 'Statement I: ' + p[2] + '\nStatement II: ' + TFP[(i + 17) % TFP.length][2] + '\nWhich is correct?', 'Both statements are incorrect', ['Both statements are correct', 'Statement I is correct, Statement II is incorrect', 'Statement I is incorrect, Statement II is correct'], 'Correct: ' + p[1] + ' / ' + TFP[(i + 17) % TFP.length][1], 5300 + i);
+    add(p[0], 'Statements I & II', 'Statement I: ' + p[1] + '\nStatement II: ' + TFP[(i + 7) % TFP.length][2] + '\nWhich is correct?', 'Statement I is correct, Statement II is incorrect', ['Both statements are correct', 'Statement I is incorrect, Statement II is correct', 'Both statements are incorrect'], 'I: s.' + p[0] + '; II false — correct: ' + TFP[(i + 7) % TFP.length][1], 5000 + i, 'Statement I: ' + th(p)[0] + '\nStatement II: ' + th(TFP[(i + 7) % TFP.length])[1] + '\nKaunsa sahi hai?');
+    add(p[0], 'Statements I & II', 'Statement I: ' + p[2] + '\nStatement II: ' + TFP[(i + 11) % TFP.length][1] + '\nWhich is correct?', 'Statement I is incorrect, Statement II is correct', ['Both statements are correct', 'Statement I is correct, Statement II is incorrect', 'Both statements are incorrect'], 'I false — correct: ' + p[1], 5100 + i, 'Statement I: ' + th(p)[1] + '\nStatement II: ' + th(TFP[(i + 11) % TFP.length])[0] + '\nKaunsa sahi hai?');
+    add(p[0], 'Statements I & II', 'Statement I: ' + p[1] + '\nStatement II: ' + TFP[(i + 13) % TFP.length][1] + '\nWhich is correct?', 'Both statements are correct', ['Statement I is correct, Statement II is incorrect', 'Statement I is incorrect, Statement II is correct', 'Both statements are incorrect'], 's.' + p[0] + ' and s.' + TFP[(i + 13) % TFP.length][0], 5200 + i, 'Statement I: ' + th(p)[0] + '\nStatement II: ' + th(TFP[(i + 13) % TFP.length])[0] + '\nKaunsa sahi hai?');
+    add(p[0], 'Statements I & II', 'Statement I: ' + p[2] + '\nStatement II: ' + TFP[(i + 17) % TFP.length][2] + '\nWhich is correct?', 'Both statements are incorrect', ['Both statements are correct', 'Statement I is correct, Statement II is incorrect', 'Statement I is incorrect, Statement II is correct'], 'Correct: ' + p[1] + ' / ' + TFP[(i + 17) % TFP.length][1], 5300 + i, 'Statement I: ' + th(p)[1] + '\nStatement II: ' + th(TFP[(i + 17) % TFP.length])[1] + '\nKaunsa sahi hai?');
   });
 
   // 10. Section-of-fact: which section contains this verified provision?
@@ -664,7 +930,7 @@ var TA = (function () {
     if (/India Code|Notification|Footnote/.test(f[4])) return;
     var r = rng(6000 + i);
     var wrong = pick(secNums.filter(function (k) { return k !== f[0] && Math.abs(k - f[0]) <= 8; }).map(secLabel), 3, r, []);
-    add(f[0], 'Locate', 'Locate the provision: "' + f[1].replace(/[?:]$/, '') + ' — ' + f[2] + '". It is found in:', secLabel(f[0]), wrong, f[4], 6000 + i);
+    add(f[0], 'Locate', 'Locate the provision: "' + f[1].replace(/[?:]$/, '') + ' — ' + f[2] + '". It is found in:', secLabel(f[0]), wrong, f[4], 6000 + i, 'Provision dhoondo: "' + HG.F[i] + ' — ' + f[2] + '". Yeh kis section me hai?');
   });
 
   // 11. "Expressly listed / NOT expressly listed" — lists copied from the text
@@ -684,14 +950,14 @@ var TA = (function () {
   LISTS.forEach(function (L, li) {
     var r = rng(7000 + li), items = L[2], nots = L[3];
     items.forEach(function (it, ii) {
-      add(L[0], 'Listed', 'Which of the following is expressly mentioned in ' + L[1] + '?', it, pick(nots, 3, r, []), 's.' + L[0], 7100 + li * 50 + ii);
+      add(L[0], 'Listed', 'Which of the following is expressly mentioned in ' + L[1] + '?', it, pick(nots, 3, r, []), 's.' + L[0], 7100 + li * 50 + ii, 'Inme se kya ' + HG.LIST[L[0]] + ' me expressly likha hai?');
     });
     nots.forEach(function (nt, ni) {
       var made = {};
       for (var t = 0; t < 12 && Object.keys(made).length < 4; t++) {
         var three = pick(items, 3, r, []); var key = three.slice().sort().join('|');
         if (made[key] || three.length < 3) continue; made[key] = 1;
-        add(L[0], 'Not listed', 'Which of the following is NOT expressly mentioned in ' + L[1] + '?', nt, three, 's.' + L[0] + ' lists: ' + items.join('; '), 7600 + li * 50 + ni * 5 + t);
+        add(L[0], 'Not listed', 'Which of the following is NOT expressly mentioned in ' + L[1] + '?', nt, three, 's.' + L[0] + ' lists: ' + items.join('; '), 7600 + li * 50 + ni * 5 + t, 'Inme se kya ' + HG.LIST[L[0]] + ' me expressly NAHI likha hai?');
       }
     });
   });
@@ -700,13 +966,13 @@ var TA = (function () {
   var r12 = rng(1212);
   function stmtSet(n) {
     var ps = pick(TFP, n, r12, []);
-    return ps.map(function (p) { var tr = r12() < 0.5; return { t: tr ? p[1] : p[2], ok: tr, p: p }; });
+    return ps.map(function (p) { var tr = r12() < 0.5; return { t: tr ? p[1] : p[2], h: tr ? th(p)[0] : th(p)[1], ok: tr, p: p }; });
   }
   var CNT = ['Only one', 'Only two', 'All three', 'None'];
   for (var c = 0; c < 450; c++) {
     var S = stmtSet(3), nOk = S.filter(function (x) { return x.ok; }).length;
     var ans = nOk === 0 ? 'None' : CNT[nOk - 1];
-    add(S[0].p[0], 'How many', 'Consider the following statements regarding the Telecommunications Act, 2023:\n1. ' + S[0].t + '\n2. ' + S[1].t + '\n3. ' + S[2].t + '\nHow many of the above statements are correct?', ans, CNT.filter(function (x) { return x !== ans; }), S.map(function (x, i) { return (i + 1) + ': ' + (x.ok ? 'correct' : 'incorrect — ' + x.p[1]); }).join(' | '), 8000 + c);
+    add(S[0].p[0], 'How many', 'Consider the following statements regarding the Telecommunications Act, 2023:\n1. ' + S[0].t + '\n2. ' + S[1].t + '\n3. ' + S[2].t + '\nHow many of the above statements are correct?', ans, CNT.filter(function (x) { return x !== ans; }), S.map(function (x, i) { return (i + 1) + ': ' + (x.ok ? 'correct' : 'incorrect — ' + x.p[1]); }).join(' | '), 8000 + c, 'Telecommunications Act, 2023 ke baare me ye statements dekho:\n1. ' + S[0].h + '\n2. ' + S[1].h + '\n3. ' + S[2].h + '\nInme se kitne statements sahi hain?');
   }
   var CODES = ['1 only', '2 only', '3 only', '1 and 2 only', '2 and 3 only', '1 and 3 only', '1, 2 and 3'];
   for (var d = 0; d < 380; d++) {
@@ -714,7 +980,7 @@ var TA = (function () {
     S2.forEach(function (x, i) { if (x.ok) idx.push(i + 1); });
     if (!idx.length) continue;
     var lab = idx.length === 3 ? '1, 2 and 3' : idx.length === 2 ? idx[0] + ' and ' + idx[1] + ' only' : idx[0] + ' only';
-    add(S2[0].p[0], 'Codes', 'Consider the following statements:\n1. ' + S2[0].t + '\n2. ' + S2[1].t + '\n3. ' + S2[2].t + '\nWhich of the statements given above is/are correct?', lab, pick(CODES, 3, r12, [lab]), S2.map(function (x, i) { return (i + 1) + ': ' + (x.ok ? 'correct' : 'incorrect — ' + x.p[1]); }).join(' | '), 9000 + d);
+    add(S2[0].p[0], 'Codes', 'Consider the following statements:\n1. ' + S2[0].t + '\n2. ' + S2[1].t + '\n3. ' + S2[2].t + '\nWhich of the statements given above is/are correct?', lab, pick(CODES, 3, r12, [lab]), S2.map(function (x, i) { return (i + 1) + ': ' + (x.ok ? 'correct' : 'incorrect — ' + x.p[1]); }).join(' | '), 9000 + d, 'Ye statements dekho:\n1. ' + S2[0].h + '\n2. ' + S2[1].h + '\n3. ' + S2[2].h + '\nUpar diye statements me se kaunsa/kaunse sahi hain?');
   }
 
   return { Q: Q, SEC: SEC, GROUPS: GROUPS, count: Q.length };
@@ -753,7 +1019,7 @@ window.copyText = function (t) { (navigator.clipboard ? navigator.clipboard.writ
 var L = {
   en: { n: 'English' },
   hi: { n: 'हिन्दी', home: 'होम', play: 'खेलें', pass: 'डे पास', updates: 'अपडेट', legal: 'कानूनी व गोपनीयता', admin: 'एडमिन', back: 'वापस', start: 'खेलना शुरू करें', buy: 'डे पास लें', login: 'विज़िटर लॉगिन', name: 'नाम', phone: 'मोबाइल (10 अंक)', address: 'पता / शहर', loginBtn: 'लॉगिन', access: 'आपकी पहुँच', stats: 'आपके आँकड़े', next: 'अगला', quit: 'बंद करें' },
-  hng: { n: 'Hinglish', home: 'Home', play: 'Khelo', pass: 'Day Pass', updates: 'Updates', legal: 'Legal & Privacy', admin: 'Admin', back: 'Peeche', start: 'Khelna shuru karo', buy: 'Day Pass lo', login: 'Visitor login', name: 'Naam', phone: 'Mobile (10 digit)', address: 'Pata / Shehar', loginBtn: 'Login karo', access: 'Aapka access', stats: 'Aapke stats', next: 'Agla', quit: 'Band karo' },
+  hng: Object.assign({ n: 'English + Hinglish' }, HG.UI),
   as: { n: 'অসমীয়া', home: 'ঘৰ', play: 'খেলক', pass: 'ডে পাছ', updates: 'আপডেট', legal: 'আইন আৰু গোপনীয়তা', admin: 'এডমিন', back: 'উভতি যাওক', start: 'খেল আৰম্ভ কৰক', buy: 'ডে পাছ লওক', login: 'আগন্তুক লগইন', name: 'নাম', phone: 'মোবাইল (১০ অংক)', address: 'ঠিকনা / চহৰ', loginBtn: 'লগইন', access: 'আপোনাৰ প্ৰৱেশ', stats: 'আপোনাৰ পৰিসংখ্যা', next: 'পৰৱৰ্তী', quit: 'বন্ধ কৰক' },
   rj: { n: 'राजस्थानी', home: 'घर', play: 'खेलो', pass: 'डे पास', updates: 'नुवा समाचार', legal: 'कानूनी', admin: 'एडमिन', back: 'पाछा', start: 'खेलणो सरू करो', buy: 'डे पास लेवो', login: 'लॉगिन', name: 'नाम', phone: 'मोबाइल (10 अंक)', address: 'ठिकाणो / सहर', loginBtn: 'लॉगिन', access: 'थारी पहुँच', stats: 'थारा आँकड़ा', next: 'आगलो', quit: 'बंद करो' },
   ur: { n: 'اردو', home: 'ہوم', play: 'کھیلیں', pass: 'ڈے پاس', updates: 'اپڈیٹس', legal: 'قانونی و رازداری', admin: 'ایڈمن', back: 'واپس', start: 'کھیل شروع کریں', buy: 'ڈے پاس لیں', login: 'وزیٹر لاگ ان', name: 'نام', phone: 'موبائل (10 ہندسے)', address: 'پتہ / شہر', loginBtn: 'لاگ ان', access: 'آپ کی رسائی', stats: 'آپ کے اعداد', next: 'اگلا', quit: 'بند کریں' },
@@ -764,9 +1030,10 @@ function applyLang(code) {
   document.documentElement.lang = code === 'hng' || code === 'rj' ? 'hi' : code; document.documentElement.dir = code === 'ur' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i]').forEach(function (el) { var k = el.getAttribute('data-i'); if (!el.dataset.en) el.dataset.en = el.textContent; el.textContent = d[k] || el.dataset.en; });
 }
-(function () { var sel = $('lang'); Object.keys(L).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = L[k].n; sel.appendChild(o); }); sel.value = S.lang || 'en'; sel.onchange = function () { applyLang(sel.value); }; })();
+(function () { var sel = $('lang'); Object.keys(L).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = L[k].n; sel.appendChild(o); }); sel.value = S.lang || 'hng'; sel.onchange = function () { applyLang(sel.value); }; })();
 
 // ---------------- Access model ----------------
+function bi() { return (S.lang || 'hng') === 'hng'; }
 function isAdmin() { return !!ADM; }
 function passActive() { return (S.passUntil || 0) > Date.now() || (S.vipSim === true); }
 function trialLeft() { return Math.max(0, S.trialStart + (Number(SET.trialHours) || 0) * 3600e3 - Date.now()); }
@@ -886,8 +1153,8 @@ function tick() { if (!G || !G.end) return; var l = Math.max(0, G.end - Date.now
 function showQ() {
   var q = G.list[G.i]; G.answered = false;
   $('qMeta').textContent = '#' + q.id + ' · ' + q.t + ' · Section ' + q.s + ' — ' + (TA.SEC[q.s] || '');
-  $('qText').textContent = q.q;
-  $('opts').innerHTML = q.o.map(function (o, i) { return '<button class="opt" data-i="' + i + '">' + String.fromCharCode(65 + i) + '. ' + esc(o) + '</button>'; }).join('');
+  $('qText').innerHTML = esc(q.q) + (bi() && q.hq ? '<span class="hq">' + esc(q.hq) + '</span>' : '');
+  $('opts').innerHTML = q.o.map(function (o, i) { return '<button class="opt" data-i="' + i + '">' + String.fromCharCode(65 + i) + '. ' + esc(o) + (bi() && q.ho && q.ho[i] !== o ? '<span class="oh">' + esc(q.ho[i]) + '</span>' : '') + '</button>'; }).join('');
   $('opts').querySelectorAll('.opt').forEach(function (b) { b.onclick = function () { answer(Number(b.getAttribute('data-i'))); }; });
   $('exp').style.display = 'none'; $('nextBtn').style.display = 'none'; $('aiBtn').style.display = 'none';
   hud();
@@ -906,7 +1173,7 @@ function answer(i) {
   S.seen[q.id] = 1;
   if (ok) { G.streak++; G.right++; G.maxStreak = Math.max(G.maxStreak, G.streak); G.score += 10 + Math.min(20, 2 * (G.streak - 1)); delete S.wrong[q.id]; if (navigator.vibrate) navigator.vibrate(15); }
   else { G.streak = 0; S.wrong[q.id] = 1; if (G.lives != null) G.lives--; if (navigator.vibrate) navigator.vibrate([40, 40, 40]); }
-  $('exp').innerHTML = (ok ? '<b class="ok">✔ Correct</b>' : '<b class="bad">✘ Wrong</b> — answer: <b>' + esc(q.o[q.a]) + '</b>') + '<br><span class="small">📖 ' + esc(q.n) + '</span>';
+  $('exp').innerHTML = (ok ? '<b class="ok">✔ Correct' + (bi() ? ' / Sahi jawab' : '') + '</b>' : '<b class="bad">✘ Wrong' + (bi() ? ' / Galat' : '') + '</b> — answer' + (bi() ? ' / sahi jawab' : '') + ': <b>' + esc(q.o[q.a]) + '</b>') + '<br><span class="small">📖 ' + esc(q.n) + '</span>';
   $('exp').style.display = ''; $('aiBtn').style.display = (isAdmin() || (passActive() && S.passToken)) && navigator.onLine ? '' : 'none';
   persist(); hud();
   if (G.mode === 'blitz') return setTimeout(nextQ, ok ? 350 : 900);
@@ -1157,7 +1424,7 @@ window.addEventListener('online', net); window.addEventListener('offline', net);
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () {});
 
 // ---------------- Boot ----------------
-applyLang(S.lang || 'en'); renderLogin(); renderStats(); applySettings();
+applyLang(S.lang || 'hng'); renderLogin(); renderStats(); applySettings();
 if (S.user) { $('lgName').value = S.user.name; $('lgPhone').value = S.user.phone; }
 var start = (location.hash || '').replace('#', '');
 history.replaceState({ tab: 'home' }, '', location.pathname + location.search);
