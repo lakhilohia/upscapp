@@ -94,12 +94,17 @@ function renderHud(){const xp=ME?ME.xp:0,r=rankOf(xp);$("#hudXp").textContent=xp
 let POOL=[];
 async function buildPool(){
   const seed=window.CLA_SEED.map((q,i)=>({id:"s"+i,s:q[0],q:q[1],o:q[2],a:q[3],e:q[4],src:"pyq"}));
+  const gen=(window.CLA_GEN||[]).map((q,i)=>({id:"g"+i,s:q[0],q:q[1],o:q[2],a:q[3],e:q[4],src:"bank"}));
   const pub=(CFG.questions||[]).map((q,i)=>({id:q.id||"p"+i,s:q.s,q:q.q,o:q.o,a:q.a,e:q.e,src:q.src||"fresh"}));
   let local=[];if(sessionStorage.getItem("claAdmin")){try{local=await db.all("questions");}catch(e){}}
-  const seen=new Set();POOL=[...seed,...pub,...local].filter(q=>q&&q.q&&Array.isArray(q.o)&&q.o.length===4&&q.a>=0&&q.a<4&&!seen.has(q.id)&&seen.add(q.id));
+  const seen=new Set();POOL=[...seed,...gen,...pub,...local].filter(q=>q&&q.q&&Array.isArray(q.o)&&q.o.length===4&&q.a>=0&&q.a<4&&!seen.has(q.id)&&seen.add(q.id));
 }
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
-function pickQs(filter,n){let list=POOL.filter(filter);const done=new Set(ME?.done||[]);const fresh=list.filter(q=>!done.has(q.id));if(fresh.length<n)fresh.push(...shuffle(list.filter(q=>done.has(q.id))));return shuffle(fresh.slice(0,Math.max(n,fresh.length))).slice(0,n);}
+function pickQs(filter,n){const list=POOL.filter(filter);const done=new Set(ME?.done||[]);
+  const order=[...shuffle(list.filter(q=>!done.has(q.id))),...shuffle(list.filter(q=>done.has(q.id)))];
+  const by={};for(const q of order)(by[q.s]=by[q.s]||[]).push(q); /* balance subjects so one big subject never floods a battle */
+  const keys=shuffle(Object.keys(by)),out=[];while(out.length<n&&keys.some(k=>by[k].length))for(const k of keys){if(by[k].length&&out.length<n)out.push(by[k].shift());}
+  return shuffle(out);}
 
 /* ---------- Router ---------- */
 const routes={};
@@ -186,7 +191,7 @@ function startBattle(subject){
 }
 routes.play=async()=>{if(!B)return go("#/home");renderQ();};
 routes.pyq=async()=>{if(!ME)return routes.register();
-  const rows=Object.entries(window.CLA_SUBJECTS).map(([k,v],i)=>`<li><button class="line" data-s="${k}"><span class="ln">${String(i+1).padStart(2,"0")}</span><span class="lt">${esc(v)}</span><span class="lc">${POOL.filter(q=>q.s===k&&q.src==="pyq").length}</span>${ic("chev")}</button></li>`).join("");
+  const rows=Object.entries(window.CLA_SUBJECTS).map(([k,v],i)=>`<li><button class="line" data-s="${k}"><span class="ln">${String(i+1).padStart(2,"0")}</span><span class="lt">${esc(v)}</span><span class="lc">${POOL.filter(q=>q.s===k).length}</span>${ic("chev")}</button></li>`).join("");
   V(`<section class="hero slim"><h1 class="display">PYQ-pattern bank, 2015–2025</h1><p class="sub">Questions built on the topics RRB and RRC have asked again and again. These are practice questions, not copies of official papers.</p></section>
   <section class="panel"><ol class="lines">${rows}</ol></section>`);
   $$(".line").forEach(b=>b.onclick=()=>startBattle(b.dataset.s));};

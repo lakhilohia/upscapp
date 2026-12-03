@@ -214,7 +214,7 @@ function csvToQs(text){const rows=parseCSV(text);const errs=[],out=[];if(!rows.l
     out.push({s,q:r[1].trim(),o:r.slice(2,6).map(x=>x.trim()),a,e:r[7].trim(),src:s==="ca"?"ca":"fresh"});});return {errs,out};}
 let QTAB="csv";
 PAGES.questions=async()=>{const local=await C.db.all("questions");
-  $("#pane").innerHTML=head("Questions",`${C.pool.length} questions live in the arena: ${window.CLA_SEED.length} built-in + ${local.length} in your bank. Edit the bank as CSV, generate with AI, then Publish.`)+
+  $("#pane").innerHTML=head("Questions",`${C.pool.length} questions live in the arena: ${window.CLA_SEED.length} hand-written + ${(window.CLA_GEN||[]).length} auto-built from verified tables (js/bank.js) + ${local.length} in your bank. Edit the bank as CSV, generate with AI, then Publish.`)+
    `<div class="subtabs" role="tablist">${[["csv","CSV editor"],["ai","AI generator"],["bank","Bank list"]].map(([k,l])=>`<button role="tab" aria-selected="${k===QTAB}" data-qt="${k}">${l}</button>`).join("")}</div><div id="qpane"></div>`;
   $$("[data-qt]").forEach(b=>b.onclick=()=>{QTAB=b.dataset.qt;PAGES.questions();});
   const qp=$("#qpane");
